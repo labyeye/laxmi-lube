@@ -1,24 +1,29 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import styled from "styled-components";
 import axios from "axios";
+import { LuPlus, LuRefreshCw, LuImagePlus, LuTrendingUp, LuTrendingDown, LuX, LuStar } from "react-icons/lu";
 import Layout from "../components/Layout";
-import { fmtDate, fmtDateTime } from "../utils/dateFormat";
+import {
+  T, inr, pts, shortDateTime, periodLabel, REWARD_TYPES, imgUrl,
+  MilestoneBar, Status, RewardPhoto, Figure, Delta,
+  PrimaryBtn, SecondaryBtn, TextBtn, SheetBackdrop, SheetBox,
+} from "../components/rewards/RewardsUI";
 
 const API = "https://backend.laxmilube.in/api/gamification";
 const auth = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
 });
-const inr = (n) => `₹${Math.round(n || 0).toLocaleString("en-IN")}`;
-const pts = (n) => Math.round(n || 0).toLocaleString("en-IN");
 const errMsg = (e) => e.response?.data?.message || e.message || "Something went wrong";
 const toInput = (d) => {
   const x = new Date(d);
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 };
 const METRIC = { order_value: "Order value", collection_value: "Collection value" };
+const METRIC_SHORT = { order_value: "Orders", collection_value: "Collection" };
+const ICON = { size: 16, strokeWidth: 1.5, "aria-hidden": true };
 
 const TABS = [
-  ["overview", "Leaderboard & balances"],
+  ["overview", "Leaderboard"],
   ["targets", "Targets"],
   ["rewards", "Rewards catalog"],
   ["redemptions", "Redemptions"],
@@ -41,14 +46,14 @@ const GamificationAdmin = () => {
     <Layout>
       <Container>
         <Header>
-          <Title>Staff Rewards</Title>
+          <Title>Staff rewards</Title>
           <Sub>Points, targets and rewards for your sales staff</Sub>
         </Header>
-        <Tabs>
+        <Tabs role="tablist">
           {TABS.map(([k, label]) => (
-            <TabBtn key={k} $active={tab === k} onClick={() => setTab(k)}>
+            <TabBtn key={k} role="tab" aria-selected={tab === k} $active={tab === k} onClick={() => setTab(k)}>
               {label}
-              {k === "redemptions" && pending > 0 && <Badge>{pending}</Badge>}
+              {k === "redemptions" && pending > 0 && <Count aria-label={`${pending} pending`}>{pending}</Count>}
             </TabBtn>
           ))}
         </Tabs>
@@ -66,12 +71,13 @@ const GamificationAdmin = () => {
 const MonthPicker = ({ value, onChange }) => (
   <Input
     type="month"
+    aria-label="Month"
     value={`${value.year}-${String(value.month).padStart(2, "0")}`}
     onChange={(e) => {
       const [y, m] = e.target.value.split("-").map(Number);
       if (y && m) onChange({ year: y, month: m });
     }}
-    style={{ width: 170 }}
+    style={{ width: 168 }}
   />
 );
 
@@ -100,7 +106,7 @@ const Overview = ({ onPending }) => {
     return [...list].sort((a, b) => (b[sortBy] ?? -Infinity) - (a[sortBy] ?? -Infinity));
   }, [data, sortBy]);
 
-  if (!data) return <Muted>Loading…</Muted>;
+  if (!data) return <Muted>Loading</Muted>;
   const t = data.totals;
   return (
     <>
@@ -108,22 +114,22 @@ const Overview = ({ onPending }) => {
         <Card>
           <CardLabel>Points outstanding</CardLabel>
           <CardValue>{pts(t.outstandingPoints)}</CardValue>
-          <CardHint>Worth {inr(t.liabilityRupees)} at {inr(data.settings.pointValueRupees)}/point</CardHint>
+          <Muted>Worth {inr(t.liabilityRupees)} at {inr(data.settings.pointValueRupees)} a point</Muted>
         </Card>
         <Card>
           <CardLabel>Issued this month</CardLabel>
           <CardValue>{pts(data.month.issued)}</CardValue>
-          <CardHint>Adjustments: {pts(data.month.adjustments)}</CardHint>
+          <Muted>Incl. <Figure>{pts(data.month.adjustments)}</Figure> from adjustments</Muted>
         </Card>
         <Card>
           <CardLabel>Redeemed this month</CardLabel>
           <CardValue>{pts(data.month.redeemed)}</CardValue>
-          <CardHint>Expired: {pts(data.month.expired)}</CardHint>
+          <Muted><Figure>{pts(data.month.expired)}</Figure> expired</Muted>
         </Card>
         <Card>
           <CardLabel>Cash rewards owed</CardLabel>
           <CardValue>{inr(t.approvedCashOwed)}</CardValue>
-          <CardHint>{t.pendingRedemptions} request(s) awaiting approval</CardHint>
+          <Muted>{t.pendingRedemptions ? `${t.pendingRedemptions} request${t.pendingRedemptions === 1 ? "" : "s"} waiting for you` : "No requests waiting"}</Muted>
         </Card>
       </Cards>
 
@@ -132,52 +138,53 @@ const Overview = ({ onPending }) => {
           <PanelTitle>Leaderboard</PanelTitle>
           <Row>
             <MonthPicker value={period} onChange={setPeriod} />
-            <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+            <Select aria-label="Rank by" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
               <option value="pointsEarned">Rank by points earned</option>
               <option value="collectionValue">Rank by collection</option>
               <option value="orderValue">Rank by orders</option>
               <option value="improvementPct">Most improved</option>
             </Select>
-            <Ghost onClick={() => axios.post(`${API}/sync`, {}, auth()).then(load).catch((e) => alert(errMsg(e)))}>
-              Recalculate
-            </Ghost>
+            <SecondaryBtn onClick={() => axios.post(`${API}/sync`, {}, auth()).then(load).catch((e) => alert(errMsg(e)))}>
+              <LuRefreshCw {...ICON} /> Recalculate
+            </SecondaryBtn>
           </Row>
         </PanelHead>
         <TableWrap>
           <Table>
             <thead>
               <tr>
-                <Th>#</Th><Th>Staff</Th><Th $r>Orders</Th><Th $r>Collection</Th>
+                <Th style={{ width: 40 }}>#</Th><Th>Staff</Th><Th $r>Orders</Th><Th $r>Collection</Th>
                 <Th $r>Points earned</Th><Th $r>vs last month</Th><Th $r>Balance</Th><Th />
               </tr>
             </thead>
             <tbody>
               {rows.map((s, i) => (
                 <tr key={s.staffId}>
-                  <Td>{i + 1}</Td>
-                  <Td><b>{s.name}</b></Td>
-                  <Td $r>{inr(s.orderValue)}</Td>
-                  <Td $r>{inr(s.collectionValue)}</Td>
-                  <Td $r>{pts(s.pointsEarned)}</Td>
+                  <Td><Figure style={{ color: T.muted }}>{i + 1}</Figure></Td>
+                  <Td $strong>{s.name}</Td>
+                  <Td $r><Figure>{inr(s.orderValue)}</Figure></Td>
+                  <Td $r><Figure>{inr(s.collectionValue)}</Figure></Td>
+                  <Td $r><Figure>{pts(s.pointsEarned)}</Figure></Td>
                   <Td $r>
                     {s.improvementPct == null ? <Muted>—</Muted> : (
-                      <Delta $up={s.improvementPct >= 0}>
-                        {s.improvementPct >= 0 ? "▲" : "▼"} {Math.abs(s.improvementPct).toFixed(0)}%
-                      </Delta>
+                      <Trend $up={s.improvementPct >= 0}>
+                        {s.improvementPct >= 0 ? <LuTrendingUp {...ICON} /> : <LuTrendingDown {...ICON} />}
+                        <Delta $up={s.improvementPct >= 0}>{Math.abs(s.improvementPct).toFixed(0)}%</Delta>
+                      </Trend>
                     )}
                   </Td>
-                  <Td $r><b>{pts(s.balance)}</b></Td>
-                  <Td $r>
-                    <SmallBtn onClick={() => setAdjusting(s)}>Adjust</SmallBtn>
-                    <SmallBtn onClick={() => setLedgerFor(s)}>History</SmallBtn>
+                  <Td $r $strong><Figure>{pts(s.balance)}</Figure></Td>
+                  <Td $r $nowrap>
+                    <TextBtn onClick={() => setAdjusting(s)}>Adjust</TextBtn>
+                    <TextBtn onClick={() => setLedgerFor(s)}>History</TextBtn>
                   </Td>
                 </tr>
               ))}
-              {!rows.length && <tr><Td colSpan={8}><Muted>No staff enrolled.</Muted></Td></tr>}
+              {!rows.length && <tr><Td colSpan={8}><Muted>No staff enrolled</Muted></Td></tr>}
             </tbody>
           </Table>
         </TableWrap>
-        <Note>"vs last month" compares this month so far with the same days of last month.</Note>
+        <Note>vs last month compares this month so far with the same days of last month</Note>
       </Panel>
 
       {adjusting && <AdjustModal staff={adjusting} onClose={() => setAdjusting(null)} onDone={load} />}
@@ -200,18 +207,18 @@ const AdjustModal = ({ staff, onClose, onDone }) => {
     }
   };
   return (
-    <Modal onClose={onClose} title={`Adjust points — ${staff.name}`}>
+    <Modal onClose={onClose} title={`Adjust points for ${staff.name}`}>
       <form onSubmit={submit}>
         <Field>
-          <Label>Points (use a minus sign to deduct)</Label>
-          <Input type="number" step="1" value={points} onChange={(e) => setPoints(e.target.value)} required />
+          <Label htmlFor="adj-points">Points, with a minus sign to deduct</Label>
+          <Input id="adj-points" type="number" step="1" value={points} onChange={(e) => setPoints(e.target.value)} required />
         </Field>
         <Field>
-          <Label>Reason (staff will see this)</Label>
-          <Input value={reason} onChange={(e) => setReason(e.target.value)} required maxLength={200} />
+          <Label htmlFor="adj-reason">Reason, shown to the staff member</Label>
+          <Input id="adj-reason" value={reason} onChange={(e) => setReason(e.target.value)} required maxLength={200} />
         </Field>
-        <Muted>Current balance: {pts(staff.balance)}</Muted>
-        <Actions><Primary type="submit">Save adjustment</Primary></Actions>
+        <Muted>Current balance <Figure style={{ color: T.ink }}>{pts(staff.balance)}</Figure></Muted>
+        <Actions><SecondaryBtn type="button" onClick={onClose}>Cancel</SecondaryBtn><PrimaryBtn type="submit">Save adjustment</PrimaryBtn></Actions>
       </form>
     </Modal>
   );
@@ -223,36 +230,32 @@ const LedgerModal = ({ staff, onClose }) => {
     axios.get(`${API}/staff/${staff.staffId}/ledger`, auth()).then((r) => setData(r.data)).catch((e) => alert(errMsg(e)));
   }, [staff.staffId]);
   return (
-    <Modal onClose={onClose} title={`Points history — ${staff.name}`} wide>
-      {!data ? <Muted>Loading…</Muted> : (
+    <Modal onClose={onClose} title={`Points history for ${staff.name}`} wide>
+      {!data ? <Muted>Loading</Muted> : (
         <>
-          <p>Balance: <b>{pts(data.balance)}</b></p>
-          <LedgerList entries={data.ledger} showBy />
+          <Muted style={{ marginBottom: 12 }}>Balance <Figure style={{ color: T.ink }}>{pts(data.balance)}</Figure></Muted>
+          <TableWrap>
+            <Table>
+              <thead><tr><Th>Date</Th><Th>Type</Th><Th>Details</Th><Th $r>Points</Th><Th>By</Th></tr></thead>
+              <tbody>
+                {data.ledger.map((l) => (
+                  <tr key={l._id}>
+                    <Td $nowrap><Figure style={{ color: T.muted, fontSize: 12 }}>{shortDateTime(l.createdAt)}</Figure></Td>
+                    <Td $nowrap><Muted>{l.type.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())}</Muted></Td>
+                    <Td>{l.description}</Td>
+                    <Td $r><Delta $up={l.points >= 0}>{l.points > 0 ? "+" : l.points < 0 ? "−" : ""}{pts(Math.abs(l.points))}</Delta></Td>
+                    <Td $nowrap><Muted>{l.createdBy?.name || "System"}</Muted></Td>
+                  </tr>
+                ))}
+                {!data.ledger.length && <tr><Td colSpan={5}><Muted>No entries yet</Muted></Td></tr>}
+              </tbody>
+            </Table>
+          </TableWrap>
         </>
       )}
     </Modal>
   );
 };
-
-export const LedgerList = ({ entries, showBy }) => (
-  <TableWrap>
-    <Table>
-      <thead><tr><Th>Date</Th><Th>Type</Th><Th>Details</Th><Th $r>Points</Th>{showBy && <Th>By</Th>}</tr></thead>
-      <tbody>
-        {entries.map((l) => (
-          <tr key={l._id}>
-            <Td>{fmtDateTime(l.createdAt)}</Td>
-            <Td><TypeTag>{l.type.replace("_", " ")}</TypeTag></Td>
-            <Td>{l.description}</Td>
-            <Td $r><Delta $up={l.points >= 0}>{l.points > 0 ? "+" : ""}{pts(l.points)}</Delta></Td>
-            {showBy && <Td>{l.createdBy?.name || "System"}</Td>}
-          </tr>
-        ))}
-        {!entries.length && <tr><Td colSpan={5}><Muted>No entries yet.</Muted></Td></tr>}
-      </tbody>
-    </Table>
-  </TableWrap>
-);
 
 // ═══════════════════════════ TARGETS ═════════════════════════════════════
 const monthRange = (offset = 0) => {
@@ -370,54 +373,54 @@ const Targets = ({ staff }) => {
           <PanelTitle>{editingId ? "Edit target" : "New target"}</PanelTitle>
           <Grid>
             <Field>
-              <Label>Measure</Label>
-              <Select value={form.metric} onChange={(e) => set("metric", e.target.value)}>
+              <Label htmlFor="t-metric">Measure</Label>
+              <Select id="t-metric" value={form.metric} onChange={(e) => set("metric", e.target.value)}>
                 <option value="collection_value">Collection value (₹)</option>
                 <option value="order_value">Order value (₹)</option>
               </Select>
             </Field>
             <Field>
-              <Label>Title (optional)</Label>
-              <Input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. December collection" />
+              <Label htmlFor="t-title">Title, optional</Label>
+              <Input id="t-title" value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="December collection" />
             </Field>
             <Field>
-              <Label>Target amount (₹)</Label>
-              <Input type="number" min="1" value={form.targetAmount} onChange={(e) => set("targetAmount", e.target.value)} required />
+              <Label htmlFor="t-amount">Target amount (₹)</Label>
+              <Input id="t-amount" type="number" min="1" value={form.targetAmount} onChange={(e) => set("targetAmount", e.target.value)} required />
             </Field>
             <Field>
-              <Label>Start</Label>
-              <Input type="date" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} required />
+              <Label htmlFor="t-start">Start</Label>
+              <Input id="t-start" type="date" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} required />
             </Field>
             <Field>
-              <Label>End</Label>
-              <Input type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} required />
+              <Label htmlFor="t-end">End</Label>
+              <Input id="t-end" type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} required />
             </Field>
             <Field>
-              <Label>Quick period</Label>
+              <Label as="span">Quick period</Label>
               <Row>
-                <SmallBtn type="button" onClick={() => setPeriod(monthRange(0))}>This month</SmallBtn>
-                <SmallBtn type="button" onClick={() => setPeriod(monthRange(1))}>Next month</SmallBtn>
-                <SmallBtn type="button" onClick={() => setPeriod(quarterRange())}>This quarter</SmallBtn>
+                <SecondaryBtn type="button" onClick={() => setPeriod(monthRange(0))}>This month</SecondaryBtn>
+                <SecondaryBtn type="button" onClick={() => setPeriod(monthRange(1))}>Next month</SecondaryBtn>
+                <SecondaryBtn type="button" onClick={() => setPeriod(quarterRange())}>This quarter</SecondaryBtn>
               </Row>
             </Field>
           </Grid>
 
           <Field>
-            <Label>Joined mid-period? Prorate the amount</Label>
+            <Label htmlFor="t-join">Joined mid-period? Prorate the amount from their joining date</Label>
             <Row>
-              <Input type="date" value={joinDate} onChange={(e) => setJoinDate(e.target.value)} style={{ width: 170 }} />
-              <SmallBtn type="button" onClick={prorate}>Prorate</SmallBtn>
+              <Input id="t-join" type="date" value={joinDate} onChange={(e) => setJoinDate(e.target.value)} style={{ width: 168 }} />
+              <SecondaryBtn type="button" onClick={prorate}>Prorate</SecondaryBtn>
             </Row>
           </Field>
 
           {!editingId && (
             <Field>
-              <Label>Staff ({form.staffIds.length} selected) — the same target is created for each person</Label>
+              <Label as="span">Staff, {form.staffIds.length} selected. The same target is created for each person</Label>
               <Chips>
                 {staff.filter((s) => s.isActive !== false).map((s) => {
                   const on = form.staffIds.includes(s._id);
                   return (
-                    <Chip key={s._id} type="button" $on={on}
+                    <Chip key={s._id} type="button" aria-pressed={on} $on={on}
                       onClick={() => set("staffIds", on ? form.staffIds.filter((x) => x !== s._id) : [...form.staffIds, s._id])}>
                       {s.name}
                     </Chip>
@@ -427,120 +430,123 @@ const Targets = ({ staff }) => {
             </Field>
           )}
 
-          <PanelHead style={{ marginTop: 16 }}>
-            <PanelTitle as="h4">Milestones</PanelTitle>
+          <SubHead>
+            <PanelTitle as="h4" style={{ margin: 0 }}>Milestones</PanelTitle>
             <Row>
-              <SmallBtn type="button" onClick={() => set("milestones", percentSplit())}>Split by %</SmallBtn>
-              <SmallBtn type="button" onClick={() => set("milestones", weeklySplit(form.startDate, form.endDate))}>Split by week</SmallBtn>
-              <SmallBtn type="button" onClick={() => set("milestones", [...form.milestones, { label: "", percent: 100, bonusPoints: 100, dueDate: "" }])}>+ Add</SmallBtn>
+              <SecondaryBtn type="button" onClick={() => set("milestones", percentSplit())}>Split by %</SecondaryBtn>
+              <SecondaryBtn type="button" onClick={() => set("milestones", weeklySplit(form.startDate, form.endDate))}>Split by week</SecondaryBtn>
+              <SecondaryBtn type="button" onClick={() => set("milestones", [...form.milestones, { label: "", percent: 100, bonusPoints: 100, dueDate: "" }])}>
+                <LuPlus {...ICON} /> Add milestone
+              </SecondaryBtn>
             </Row>
-          </PanelHead>
+          </SubHead>
           <Note>
-            Each milestone pays its bonus once the staff member reaches that share of the target. Use a due date for weekly
-            pacing: only activity up to that date counts. Add a milestone above 100% to reward over-achievement.
+            Each milestone pays its bonus once the staff member reaches that share of the target. A due date counts only
+            activity up to that day, which suits weekly pacing. A milestone above 100% rewards over-achievement.
           </Note>
+          {amount > 0 && (
+            <div style={{ margin: "4px 0 16px", maxWidth: 560 }}>
+              <MilestoneBar percent={0} milestones={form.milestones.map((m, i) => ({ ...m, _id: i, percent: Number(m.percent) || 0, amount: (amount * (Number(m.percent) || 0)) / 100, label: m.label || `${m.percent}%` }))} />
+            </div>
+          )}
           <TableWrap>
             <Table>
-              <thead><tr><Th>Label</Th><Th>% of target</Th><Th $r>Amount</Th><Th>Due by (optional)</Th><Th>Bonus points</Th><Th /></tr></thead>
+              <thead><tr><Th>Label</Th><Th>% of target</Th><Th $r>Amount</Th><Th>Due by, optional</Th><Th>Bonus points</Th><Th /></tr></thead>
               <tbody>
                 {form.milestones.map((m, i) => (
                   <tr key={i}>
-                    <Td><Input value={m.label} onChange={(e) => setMs(i, "label", e.target.value)} /></Td>
-                    <Td><Input type="number" min="1" max="500" value={m.percent} onChange={(e) => setMs(i, "percent", e.target.value)} style={{ width: 90 }} /></Td>
-                    <Td $r>{inr((amount * Number(m.percent || 0)) / 100)}</Td>
-                    <Td><Input type="date" value={m.dueDate || ""} min={form.startDate} max={form.endDate} onChange={(e) => setMs(i, "dueDate", e.target.value)} /></Td>
-                    <Td><Input type="number" min="0" value={m.bonusPoints} onChange={(e) => setMs(i, "bonusPoints", e.target.value)} style={{ width: 100 }} /></Td>
-                    <Td><SmallBtn type="button" onClick={() => set("milestones", form.milestones.filter((_, j) => j !== i))}>Remove</SmallBtn></Td>
+                    <Td><Input aria-label="Milestone label" value={m.label} onChange={(e) => setMs(i, "label", e.target.value)} /></Td>
+                    <Td><Input aria-label="Percent of target" type="number" min="1" max="500" value={m.percent} onChange={(e) => setMs(i, "percent", e.target.value)} style={{ width: 88 }} /></Td>
+                    <Td $r><Figure>{inr((amount * Number(m.percent || 0)) / 100)}</Figure></Td>
+                    <Td><Input aria-label="Due date" type="date" value={m.dueDate || ""} min={form.startDate} max={form.endDate} onChange={(e) => setMs(i, "dueDate", e.target.value)} /></Td>
+                    <Td><Input aria-label="Bonus points" type="number" min="0" value={m.bonusPoints} onChange={(e) => setMs(i, "bonusPoints", e.target.value)} style={{ width: 96 }} /></Td>
+                    <Td $r><TextBtn type="button" aria-label="Remove milestone" onClick={() => set("milestones", form.milestones.filter((_, j) => j !== i))}><LuX {...ICON} /></TextBtn></Td>
                   </tr>
                 ))}
               </tbody>
             </Table>
           </TableWrap>
-          <Muted>Total bonus available: {pts(form.milestones.reduce((a, m) => a + (Number(m.bonusPoints) || 0), 0))} points</Muted>
+          <Muted style={{ marginTop: 8 }}>
+            Total bonus available <Figure style={{ color: T.ink }}>{pts(form.milestones.reduce((a, m) => a + (Number(m.bonusPoints) || 0), 0))}</Figure> points
+          </Muted>
 
-          <Field>
-            <Label>Notes</Label>
-            <Input value={form.notes} onChange={(e) => set("notes", e.target.value)} />
+          <Field style={{ marginTop: 16 }}>
+            <Label htmlFor="t-notes">Notes</Label>
+            <Input id="t-notes" value={form.notes} onChange={(e) => set("notes", e.target.value)} />
           </Field>
           <Actions>
-            <Ghost type="button" onClick={() => { setForm(null); setEditingId(null); }}>Cancel</Ghost>
-            <Primary type="submit">{editingId ? "Save changes" : "Create target"}</Primary>
+            <SecondaryBtn type="button" onClick={() => { setForm(null); setEditingId(null); }}>Cancel</SecondaryBtn>
+            <PrimaryBtn type="submit">{editingId ? "Save changes" : "Create target"}</PrimaryBtn>
           </Actions>
         </Panel>
       ) : (
-        <Row style={{ marginBottom: 16, justifyContent: "space-between" }}>
-          <Primary onClick={() => setForm(emptyTarget())}>+ New target</Primary>
-          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <Toolbar>
+          <PrimaryBtn onClick={() => setForm(emptyTarget())}><LuPlus {...ICON} /> New target</PrimaryBtn>
+          <Select aria-label="Show" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="active">Active targets</option>
             <option value="closed">Closed targets</option>
             <option value="">All targets</option>
           </Select>
-        </Row>
+        </Toolbar>
       )}
 
       <Panel>
         <PanelTitle>Target vs achieved</PanelTitle>
         <TableWrap>
           <Table>
-            <thead><tr><Th>Staff</Th><Th>Target</Th><Th>Period</Th><Th $r>Target</Th><Th $r>Achieved</Th><Th style={{ minWidth: 160 }}>Progress</Th><Th>Milestones</Th><Th /></tr></thead>
+            <thead><tr><Th>Staff</Th><Th>Target</Th><Th $r>Achieved</Th><Th style={{ minWidth: 220 }}>Progress</Th><Th>Milestones</Th><Th /></tr></thead>
             <tbody>
-              {list.map((t) => (
-                <tr key={t._id}>
-                  <Td><b>{t.staff?.name || "—"}</b></Td>
-                  <Td>{t.title || METRIC[t.metric]}<br /><Muted>{METRIC[t.metric]}</Muted></Td>
-                  <Td>{fmtDate(t.startDate)} – {fmtDate(t.endDate)}</Td>
-                  <Td $r>{inr(t.targetAmount)}</Td>
-                  <Td $r>{inr(t.achieved)}</Td>
-                  <Td><Progress value={t.percentAchieved} /></Td>
-                  <Td>
-                    <Chips>
-                      {t.milestones.map((m) => (
-                        <MsChip key={m._id} $state={m.reached ? "done" : m.missed ? "missed" : "open"}
-                          title={`${inr(m.amount)}${m.dueDate ? ` by ${fmtDate(m.dueDate)}` : ""} · ${m.bonusPoints} pts${m.awardedPoints ? ` · ${m.awardedPoints} given` : ""}`}>
-                          {m.reached ? "✓ " : m.missed ? "✗ " : ""}{m.label}
-                        </MsChip>
-                      ))}
-                    </Chips>
-                  </Td>
-                  <Td $r style={{ whiteSpace: "nowrap" }}>
-                    {t.status === "active" ? (
-                      <>
-                        <SmallBtn onClick={() => edit(t)}>Edit</SmallBtn>
-                        <SmallBtn onClick={() => act(t, "close")}>Close</SmallBtn>
-                        {!t.locked && <SmallBtn onClick={() => act(t, "delete")}>Delete</SmallBtn>}
-                      </>
-                    ) : (
-                      <SmallBtn onClick={() => act(t, "reopen")}>Reopen</SmallBtn>
-                    )}
-                  </Td>
-                </tr>
-              ))}
-              {!list.length && <tr><Td colSpan={8}><Muted>No targets yet.</Muted></Td></tr>}
+              {list.map((t) => {
+                const done = t.milestones.filter((m) => m.reached).length;
+                return (
+                  <tr key={t._id}>
+                    <Td $strong $nowrap>{t.staff?.name || "—"}</Td>
+                    <Td>
+                      <div>{t.title || METRIC[t.metric]}</div>
+                      <Muted style={{ whiteSpace: "nowrap" }}>{METRIC_SHORT[t.metric]} · {periodLabel(t.startDate, t.endDate)}</Muted>
+                    </Td>
+                    <Td $r $nowrap>
+                      <Figure>{inr(t.achieved)}</Figure>
+                      <Muted>of <Figure>{inr(t.targetAmount)}</Figure></Muted>
+                    </Td>
+                    <Td>
+                      <MilestoneBar percent={t.percentAchieved} milestones={t.milestones} />
+                      <Muted><Figure>{t.percentAchieved.toFixed(0)}%</Figure></Muted>
+                    </Td>
+                    <Td>
+                      <div><Figure>{done}</Figure> of <Figure>{t.milestones.length}</Figure> reached</div>
+                      <Muted style={{ whiteSpace: "nowrap" }}>
+                        {t.nextMilestone ? <>Next {t.nextMilestone.label}, <Figure>{inr(t.nextMilestone.remaining)}</Figure> to go</> : "All done"}
+                      </Muted>
+                    </Td>
+                    <Td $r $nowrap>
+                      {t.status === "active" ? (
+                        <>
+                          <TextBtn onClick={() => edit(t)}>Edit</TextBtn>
+                          <TextBtn onClick={() => act(t, "close")}>Close</TextBtn>
+                          {!t.locked && <TextBtn $danger onClick={() => act(t, "delete")}>Delete</TextBtn>}
+                        </>
+                      ) : (
+                        <TextBtn onClick={() => act(t, "reopen")}>Reopen</TextBtn>
+                      )}
+                    </Td>
+                  </tr>
+                );
+              })}
+              {!list.length && <tr><Td colSpan={6}><Muted>No targets yet</Muted></Td></tr>}
             </tbody>
           </Table>
         </TableWrap>
+        <Note>Marks on each bar are milestones. Filled marks are reached, hover a mark for its amount and bonus</Note>
       </Panel>
     </>
   );
 };
 
-export const Progress = ({ value }) => {
-  const v = Math.max(0, value || 0);
-  return (
-    <ProgressWrap>
-      <ProgressBar style={{ width: `${Math.min(100, v)}%` }} $over={v >= 100} />
-      <ProgressText>{v.toFixed(0)}%</ProgressText>
-    </ProgressWrap>
-  );
-};
-
 // ═══════════════════════════ REWARDS ═════════════════════════════════════
-export const FILE_BASE = "https://backend.laxmilube.in/";
-export const imgUrl = (p) => (p ? FILE_BASE + String(p).replace(/\\/g, "/").replace(/^\/+/, "") : "");
 const MAX_PHOTOS = 6;
 const MAX_PHOTO_MB = 5;
 const emptyReward = { name: "", description: "", details: "", terms: "", type: "gift", pointsCost: "", cashValue: "", stock: "", active: true, images: [] };
-export const REWARD_TYPES = { cash: "Cash bonus", voucher: "Voucher", gift: "Gift item", leave: "Paid leave", other: "Other" };
 
 const Rewards = () => {
   const [list, setList] = useState([]);
@@ -607,62 +613,62 @@ const Rewards = () => {
         <Panel as="form" onSubmit={save}>
           <PanelTitle>{form._id ? "Edit reward" : "New reward"}</PanelTitle>
           <Grid>
-            <Field><Label>Name</Label><Input value={form.name} onChange={(e) => set("name", e.target.value)} required maxLength={100} /></Field>
+            <Field><Label htmlFor="r-name">Name</Label><Input id="r-name" value={form.name} onChange={(e) => set("name", e.target.value)} required maxLength={100} /></Field>
             <Field>
-              <Label>Type</Label>
-              <Select value={form.type} onChange={(e) => set("type", e.target.value)}>
+              <Label htmlFor="r-type">Type</Label>
+              <Select id="r-type" value={form.type} onChange={(e) => set("type", e.target.value)}>
                 {Object.entries(REWARD_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </Select>
             </Field>
-            <Field><Label>Points cost</Label><Input type="number" min="1" value={form.pointsCost} onChange={(e) => set("pointsCost", e.target.value)} required /></Field>
+            <Field><Label htmlFor="r-cost">Points cost</Label><Input id="r-cost" type="number" min="1" value={form.pointsCost} onChange={(e) => set("pointsCost", e.target.value)} required /></Field>
             {form.type === "cash" && (
-              <Field><Label>Cash amount (₹)</Label><Input type="number" min="1" value={form.cashValue} onChange={(e) => set("cashValue", e.target.value)} required /></Field>
+              <Field><Label htmlFor="r-cash">Cash amount (₹)</Label><Input id="r-cash" type="number" min="1" value={form.cashValue} onChange={(e) => set("cashValue", e.target.value)} required /></Field>
             )}
-            <Field><Label>Stock (blank = unlimited)</Label><Input type="number" min="0" value={form.stock ?? ""} onChange={(e) => set("stock", e.target.value)} /></Field>
+            <Field><Label htmlFor="r-stock">Stock, blank for unlimited</Label><Input id="r-stock" type="number" min="0" value={form.stock ?? ""} onChange={(e) => set("stock", e.target.value)} /></Field>
           </Grid>
           <Field>
-            <Label>Short description (shown on the card)</Label>
-            <Input value={form.description} onChange={(e) => set("description", e.target.value)} maxLength={200} placeholder="e.g. Boat Airdopes 141, black" />
+            <Label htmlFor="r-desc">Short description, shown on the card</Label>
+            <Input id="r-desc" value={form.description} onChange={(e) => set("description", e.target.value)} maxLength={200} placeholder="Boat Airdopes 141, black" />
           </Field>
           <Field>
-            <Label>Full details</Label>
-            <TextArea rows={4} value={form.details} onChange={(e) => set("details", e.target.value)} maxLength={3000}
-              placeholder="Brand, model, size, colour, what's in the box, how it will be given…" />
+            <Label htmlFor="r-details">Full details</Label>
+            <TextArea id="r-details" rows={4} value={form.details} onChange={(e) => set("details", e.target.value)} maxLength={3000}
+              placeholder="Brand, model, size, colour, what's in the box, how it will be given" />
           </Field>
           <Field>
-            <Label>Terms & conditions</Label>
-            <TextArea rows={3} value={form.terms} onChange={(e) => set("terms", e.target.value)} maxLength={2000}
-              placeholder="e.g. Delivered within 7 days of approval. Voucher valid for 6 months." />
+            <Label htmlFor="r-terms">Terms</Label>
+            <TextArea id="r-terms" rows={3} value={form.terms} onChange={(e) => set("terms", e.target.value)} maxLength={2000}
+              placeholder="Delivered within 7 days of approval. Voucher valid for 6 months" />
           </Field>
 
           <Field>
-            <Label>Photos ({photoCount}/{MAX_PHOTOS}) — the first photo is the cover</Label>
+            <Label as="span">Photos <Figure style={{ color: T.muted }}>{photoCount}/{MAX_PHOTOS}</Figure>. The first photo is the cover</Label>
             <Photos>
               {keep.map((p, i) => (
                 <Thumb key={p}>
                   <img src={imgUrl(p)} alt="" />
                   {i === 0 && <CoverTag>Cover</CoverTag>}
                   <ThumbActions>
-                    {i !== 0 && <button type="button" onClick={() => makeCover(p)}>Cover</button>}
-                    <button type="button" onClick={() => setKeep((k) => k.filter((x) => x !== p))}>Remove</button>
+                    {i !== 0 && <button type="button" onClick={() => makeCover(p)} aria-label="Make cover"><LuStar {...ICON} /></button>}
+                    <button type="button" onClick={() => setKeep((k) => k.filter((x) => x !== p))} aria-label="Remove photo"><LuX {...ICON} /></button>
                   </ThumbActions>
                 </Thumb>
               ))}
               {files.map((f, i) => (
                 <Thumb key={f.url}>
                   <img src={f.url} alt="" />
-                  {keep.length === 0 && i === 0 && <CoverTag>Cover</CoverTag>}
-                  <NewTag>New</NewTag>
+                  {keep.length === 0 && i === 0 ? <CoverTag>Cover</CoverTag> : <CoverTag $new>New</CoverTag>}
                   <ThumbActions>
-                    <button type="button" onClick={() => { URL.revokeObjectURL(f.url); setFiles((cur) => cur.filter((x) => x !== f)); }}>Remove</button>
+                    <button type="button" aria-label="Remove photo" onClick={() => { URL.revokeObjectURL(f.url); setFiles((cur) => cur.filter((x) => x !== f)); }}><LuX {...ICON} /></button>
                   </ThumbActions>
                 </Thumb>
               ))}
               {photoCount < MAX_PHOTOS && (
                 <AddPhoto>
-                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={addFiles} />
-                  <span>+ Add photos</span>
-                  <small>JPG, PNG, WEBP · max {MAX_PHOTO_MB} MB each</small>
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={addFiles} aria-label="Add photos" />
+                  <LuImagePlus size={20} strokeWidth={1.5} aria-hidden />
+                  <span>Add photos</span>
+                  <small>JPG, PNG or WEBP, up to {MAX_PHOTO_MB} MB</small>
                 </AddPhoto>
               )}
             </Photos>
@@ -673,40 +679,38 @@ const Rewards = () => {
             Show this reward to staff
           </Check>
           <Actions>
-            <Ghost type="button" onClick={() => setForm(null)}>Cancel</Ghost>
-            <Primary type="submit" disabled={saving}>{saving ? "Uploading…" : "Save reward"}</Primary>
+            <SecondaryBtn type="button" onClick={() => setForm(null)}>Cancel</SecondaryBtn>
+            <PrimaryBtn type="submit" disabled={saving}>{saving ? "Uploading" : "Save reward"}</PrimaryBtn>
           </Actions>
         </Panel>
       ) : (
-        <Row style={{ marginBottom: 16 }}><Primary onClick={() => open(null)}>+ New reward</Primary></Row>
+        <Toolbar><PrimaryBtn onClick={() => open(null)}><LuPlus {...ICON} /> New reward</PrimaryBtn></Toolbar>
       )}
       <Panel>
         <PanelTitle>Catalog</PanelTitle>
         <TableWrap>
           <Table>
-            <thead><tr><Th /><Th>Reward</Th><Th>Type</Th><Th $r>Points</Th><Th $r>Value</Th><Th $r>Stock</Th><Th>Status</Th><Th /></tr></thead>
+            <thead><tr><Th style={{ width: 56 }} /><Th>Reward</Th><Th>Type</Th><Th $r>Points</Th><Th $r>Value</Th><Th $r>Stock</Th><Th>Status</Th><Th /></tr></thead>
             <tbody>
               {list.map((r) => (
-                <tr key={r._id} style={{ opacity: r.active ? 1 : 0.55 }}>
-                  <Td style={{ width: 64 }}>
-                    {r.images?.[0] ? <SmallImg src={imgUrl(r.images[0])} alt="" /> : <NoImg>No photo</NoImg>}
-                  </Td>
+                <tr key={r._id} style={{ opacity: r.active ? 1 : 0.6 }}>
+                  <Td><RewardPhoto src={r.images?.[0]} size={44} /></Td>
                   <Td>
-                    <b>{r.name}</b>{r.description && <><br /><Muted>{r.description}</Muted></>}
-                    {r.images?.length > 1 && <><br /><Muted>{r.images.length} photos</Muted></>}
+                    <div style={{ fontWeight: 500 }}>{r.name}</div>
+                    <Muted>{[r.description, r.images?.length > 1 && `${r.images.length} photos`].filter(Boolean).join(" · ")}</Muted>
                   </Td>
                   <Td>{REWARD_TYPES[r.type]}</Td>
-                  <Td $r>{pts(r.pointsCost)}</Td>
-                  <Td $r>{r.type === "cash" ? inr(r.cashValue) : "—"}</Td>
-                  <Td $r>{r.stock == null ? "∞" : r.stock}</Td>
-                  <Td>{r.active ? "Active" : "Hidden"}</Td>
-                  <Td $r style={{ whiteSpace: "nowrap" }}>
-                    <SmallBtn onClick={() => { open(r); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</SmallBtn>
-                    <SmallBtn onClick={() => toggle(r)}>{r.active ? "Hide" : "Show"}</SmallBtn>
+                  <Td $r><Figure>{pts(r.pointsCost)}</Figure></Td>
+                  <Td $r><Figure>{r.type === "cash" ? inr(r.cashValue) : "—"}</Figure></Td>
+                  <Td $r><Figure>{r.stock == null ? "∞" : r.stock}</Figure></Td>
+                  <Td><Muted>{r.active ? "Shown" : "Hidden"}</Muted></Td>
+                  <Td $r $nowrap>
+                    <TextBtn onClick={() => { open(r); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</TextBtn>
+                    <TextBtn onClick={() => toggle(r)}>{r.active ? "Hide" : "Show"}</TextBtn>
                   </Td>
                 </tr>
               ))}
-              {!list.length && <tr><Td colSpan={8}><Muted>No rewards yet. Add a few, with photos, so staff have something to aim for.</Muted></Td></tr>}
+              {!list.length && <tr><Td colSpan={8}><Muted>No rewards yet. Add a few, with photos, so staff have something to aim for</Muted></Td></tr>}
             </tbody>
           </Table>
         </TableWrap>
@@ -734,7 +738,7 @@ const Redemptions = ({ onPending }) => {
   const act = async (r, action) => {
     let adminNote;
     if (action === "reject") {
-      adminNote = window.prompt("Reason for rejecting (staff will see this):");
+      adminNote = window.prompt("Reason for rejecting, shown to the staff member:");
       if (adminNote === null) return;
     }
     try {
@@ -749,15 +753,15 @@ const Redemptions = ({ onPending }) => {
     <Panel>
       <PanelHead>
         <PanelTitle>Redemption requests</PanelTitle>
-        <Select value={status} onChange={(e) => setStatus(e.target.value)}>
-          {["Pending", "Approved", "Fulfilled", "Rejected", "Cancelled", ""].map((s) => (
-            <option key={s} value={s}>{s || "All"}</option>
+        <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
+          {[["Pending", "Pending"], ["Approved", "Approved"], ["Fulfilled", "Given"], ["Rejected", "Rejected"], ["Cancelled", "Cancelled"], ["", "All"]].map(([v, l]) => (
+            <option key={v} value={v}>{l}</option>
           ))}
         </Select>
       </PanelHead>
       <Note>
-        Points are held when staff request a reward and returned if you reject it. Cash rewards set to "Add to salary"
-        are added to the next salary record you create for that person and marked fulfilled when that salary is Paid.
+        Points are held when staff request a reward and returned if you reject it. Cash rewards set to add to salary go
+        into the next salary record you create for that person, and are marked given when that salary is paid
       </Note>
       <TableWrap>
         <Table>
@@ -765,39 +769,43 @@ const Redemptions = ({ onPending }) => {
           <tbody>
             {list.map((r) => (
               <tr key={r._id}>
-                <Td>{fmtDateTime(r.createdAt)}</Td>
-                <Td><b>{r.staffName}</b></Td>
+                <Td $nowrap><Figure style={{ color: T.muted, fontSize: 12 }}>{shortDateTime(r.createdAt)}</Figure></Td>
+                <Td $strong $nowrap>{r.staffName}</Td>
                 <Td>
-                  {r.rewardImage && <SmallImg src={imgUrl(r.rewardImage)} alt="" style={{ float: "left", marginRight: 8 }} />}
-                  {r.rewardName}{r.rewardType === "cash" && ` (${inr(r.cashValue)})`}
-                  {r.staffNote && <><br /><Muted>“{r.staffNote}”</Muted></>}
-                  {r.adminNote && <><br /><Muted>Admin: {r.adminNote}</Muted></>}
+                  <RewardCell>
+                    <RewardPhoto src={r.rewardImage} size={40} />
+                    <div>
+                      <div>{r.rewardName}{r.rewardType === "cash" && <Muted as="span"> · <Figure>{inr(r.cashValue)}</Figure></Muted>}</div>
+                      {r.staffNote && <Muted>“{r.staffNote}”</Muted>}
+                      {r.adminNote && <Muted>You: {r.adminNote}</Muted>}
+                    </div>
+                  </RewardCell>
                 </Td>
-                <Td $r>{pts(r.pointsCost)}</Td>
-                <Td><StatusTag $s={r.status}>{r.status}</StatusTag></Td>
-                <Td>
-                  {r.rewardType !== "cash" ? "—" : r.status === "Pending" ? (
-                    <Select value={payout[r._id] || r.payoutVia || "salary"} onChange={(e) => setPayout({ ...payout, [r._id]: e.target.value })}>
+                <Td $r><Figure>{pts(r.pointsCost)}</Figure></Td>
+                <Td><Status s={r.status} /></Td>
+                <Td $nowrap>
+                  {r.rewardType !== "cash" ? <Muted>—</Muted> : r.status === "Pending" ? (
+                    <Select aria-label="Payout" value={payout[r._id] || r.payoutVia || "salary"} onChange={(e) => setPayout({ ...payout, [r._id]: e.target.value })}>
                       <option value="salary">Add to salary</option>
                       <option value="direct">Pay directly</option>
                     </Select>
-                  ) : r.payoutVia === "salary" ? (r.salary ? "In salary" : "Next salary") : "Direct"}
+                  ) : <Muted>{r.payoutVia === "salary" ? (r.salary ? "In salary" : "Next salary") : "Direct"}</Muted>}
                 </Td>
-                <Td $r style={{ whiteSpace: "nowrap" }}>
+                <Td $r $nowrap>
                   {r.status === "Pending" && (
                     <>
-                      <SmallBtn $primary onClick={() => act(r, "approve")}>Approve</SmallBtn>
-                      <SmallBtn onClick={() => act(r, "reject")}>Reject</SmallBtn>
+                      <PrimaryBtn style={{ height: 32 }} onClick={() => act(r, "approve")}>Approve</PrimaryBtn>
+                      <TextBtn $danger onClick={() => act(r, "reject")}>Reject</TextBtn>
                     </>
                   )}
                   {r.status === "Approved" && !(r.rewardType === "cash" && r.payoutVia === "salary") && (
-                    <SmallBtn $primary onClick={() => act(r, "fulfill")}>Mark given</SmallBtn>
+                    <SecondaryBtn style={{ height: 32 }} onClick={() => act(r, "fulfill")}>Mark given</SecondaryBtn>
                   )}
-                  {r.status === "Approved" && !r.salary && <SmallBtn onClick={() => act(r, "reject")}>Reject</SmallBtn>}
+                  {r.status === "Approved" && !r.salary && <TextBtn $danger onClick={() => act(r, "reject")}>Reject</TextBtn>}
                 </Td>
               </tr>
             ))}
-            {!list.length && <tr><Td colSpan={7}><Muted>Nothing here.</Muted></Td></tr>}
+            {!list.length && <tr><Td colSpan={7}><Muted>Nothing here</Muted></Td></tr>}
           </tbody>
         </Table>
       </TableWrap>
@@ -812,7 +820,7 @@ const SettingsTab = ({ staff }) => {
     axios.get(`${API}/settings`, auth()).then((r) => setS({ ...r.data, startDate: toInput(r.data.startDate), excludedStaff: r.data.excludedStaff.map(String) }))
       .catch((e) => alert(errMsg(e)));
   }, []);
-  if (!s) return <Muted>Loading…</Muted>;
+  if (!s) return <Muted>Loading</Muted>;
   const set = (k, v) => setS((x) => ({ ...x, [k]: v }));
 
   const save = async (e) => {
@@ -830,28 +838,28 @@ const SettingsTab = ({ staff }) => {
       <PanelTitle>How points work</PanelTitle>
       <Grid>
         <Field>
-          <Label>Points per ₹1,000 of approved orders</Label>
-          <Input type="number" min="0" step="0.1" value={s.orderPointsPer1000} onChange={(e) => set("orderPointsPer1000", e.target.value)} />
+          <Label htmlFor="s-ord">Points per ₹1,000 of approved orders</Label>
+          <Input id="s-ord" type="number" min="0" step="0.1" value={s.orderPointsPer1000} onChange={(e) => set("orderPointsPer1000", e.target.value)} />
         </Field>
         <Field>
-          <Label>Points per ₹1,000 collected</Label>
-          <Input type="number" min="0" step="0.1" value={s.collectionPointsPer1000} onChange={(e) => set("collectionPointsPer1000", e.target.value)} />
+          <Label htmlFor="s-col">Points per ₹1,000 collected</Label>
+          <Input id="s-col" type="number" min="0" step="0.1" value={s.collectionPointsPer1000} onChange={(e) => set("collectionPointsPer1000", e.target.value)} />
         </Field>
         <Field>
-          <Label>Value of 1 point (₹)</Label>
-          <Input type="number" min="0" step="0.01" value={s.pointValueRupees} onChange={(e) => set("pointValueRupees", e.target.value)} />
+          <Label htmlFor="s-val">Value of 1 point (₹)</Label>
+          <Input id="s-val" type="number" min="0" step="0.01" value={s.pointValueRupees} onChange={(e) => set("pointValueRupees", e.target.value)} />
         </Field>
         <Field>
-          <Label>Points expire after (months, 0 = never)</Label>
-          <Input type="number" min="0" value={s.expiryMonths} onChange={(e) => set("expiryMonths", e.target.value)} />
+          <Label htmlFor="s-exp">Points expire after, in months. 0 for never</Label>
+          <Input id="s-exp" type="number" min="0" value={s.expiryMonths} onChange={(e) => set("expiryMonths", e.target.value)} />
         </Field>
         <Field>
-          <Label>Minimum balance to redeem</Label>
-          <Input type="number" min="0" value={s.minRedeemPoints} onChange={(e) => set("minRedeemPoints", e.target.value)} />
+          <Label htmlFor="s-min">Minimum balance to redeem</Label>
+          <Input id="s-min" type="number" min="0" value={s.minRedeemPoints} onChange={(e) => set("minRedeemPoints", e.target.value)} />
         </Field>
         <Field>
-          <Label>Count activity from</Label>
-          <Input type="date" value={s.startDate} onChange={(e) => set("startDate", e.target.value)} />
+          <Label htmlFor="s-start">Count activity from</Label>
+          <Input id="s-start" type="date" value={s.startDate} onChange={(e) => set("startDate", e.target.value)} />
         </Field>
       </Grid>
       <Check>
@@ -860,16 +868,16 @@ const SettingsTab = ({ staff }) => {
       </Check>
       <Check>
         <input type="checkbox" checked={s.enabled} onChange={(e) => set("enabled", e.target.checked)} />
-        Rewards programme is running (untick to pause earning and redeeming)
+        Rewards programme is running. Untick to pause earning and redeeming
       </Check>
 
       <Field style={{ marginTop: 16 }}>
-        <Label>Staff taking part (untick to exclude)</Label>
+        <Label as="span">Staff taking part. Untick a name to exclude that person</Label>
         <Chips>
           {staff.map((u) => {
             const out = s.excludedStaff.includes(u._id);
             return (
-              <Chip key={u._id} type="button" $on={!out}
+              <Chip key={u._id} type="button" aria-pressed={!out} $on={!out}
                 onClick={() => set("excludedStaff", out ? s.excludedStaff.filter((x) => x !== u._id) : [...s.excludedStaff, u._id])}>
                 {u.name}
               </Chip>
@@ -878,110 +886,147 @@ const SettingsTab = ({ staff }) => {
         </Chips>
       </Field>
       <Note>
-        Points are calculated from approved orders and collections each month. If an order is later cancelled or a
-        collection is edited, deleted or marked not verified, the points are adjusted automatically. Changing the rates
-        or the start date recalculates everyone's points from that date.
+        Points are calculated from approved orders and collections each month. If an order is later cancelled, or a
+        collection is edited, deleted or marked not verified, the points adjust automatically. Changing the rates or the
+        start date recalculates everyone's points from that date
       </Note>
-      <Actions><Primary type="submit">Save rules</Primary></Actions>
+      <Actions><PrimaryBtn type="submit">Save rules</PrimaryBtn></Actions>
     </Panel>
   );
 };
 
 // ═══════════════════════════ SHARED UI ═══════════════════════════════════
-const Modal = ({ title, onClose, children, wide }) => (
-  <Backdrop onClick={onClose}>
-    <ModalBox $wide={wide} onClick={(e) => e.stopPropagation()}>
-      <PanelHead>
-        <PanelTitle>{title}</PanelTitle>
-        <Ghost onClick={onClose}>Close</Ghost>
-      </PanelHead>
-      {children}
-    </ModalBox>
-  </Backdrop>
-);
+const Modal = ({ title, onClose, children, wide }) => {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <SheetBackdrop onClick={onClose}>
+      <SheetBox $wide={wide} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <PanelHead>
+          <PanelTitle style={{ margin: 0 }}>{title}</PanelTitle>
+          <TextBtn type="button" onClick={onClose} aria-label="Close"><LuX {...ICON} /></TextBtn>
+        </PanelHead>
+        {children}
+      </SheetBox>
+    </SheetBackdrop>
+  );
+};
 
-const Container = styled.div`padding: 24px; max-width: 1300px; margin: 0 auto; @media (max-width: 768px) { padding: 72px 12px 24px; }`;
-const Header = styled.div`margin-bottom: 16px;`;
-const Title = styled.h1`margin: 0; font-size: 1.6rem; color: var(--nb-ink);`;
-const Sub = styled.p`margin: 4px 0 0; color: var(--nb-text-secondary);`;
-const Tabs = styled.div`display: flex; gap: 4px; border-bottom: 1px solid var(--nb-border); margin-bottom: 20px; overflow-x: auto;`;
-const TabBtn = styled.button`
-  background: none; border: none; padding: 10px 14px; cursor: pointer; white-space: nowrap; font-weight: 600;
-  color: ${(p) => (p.$active ? "var(--nb-blue)" : "var(--nb-text-secondary)")};
-  border-bottom: 2px solid ${(p) => (p.$active ? "var(--nb-blue)" : "transparent")};
+const Container = styled.div`
+  padding: 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+  color: ${T.ink};
+  font-size: 14px;
+  line-height: 20px;
+  @media (max-width: 768px) { padding: 72px 16px 32px; }
 `;
-const Badge = styled.span`margin-left: 6px; background: #dc2626; color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 0.75rem;`;
-const Cards = styled.div`display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;`;
-const Card = styled.div`background: var(--nb-cream); border: 1px solid var(--nb-border); border-radius: var(--nb-radius); padding: 16px;`;
-const CardLabel = styled.div`color: var(--nb-text-secondary); font-size: 0.85rem;`;
-const CardValue = styled.div`font-size: 1.6rem; font-weight: 700; color: var(--nb-ink); margin: 4px 0; font-variant-numeric: tabular-nums;`;
-const CardHint = styled.div`color: var(--nb-text-secondary); font-size: 0.8rem;`;
-const Panel = styled.div`background: var(--nb-cream); border: 1px solid var(--nb-border); border-radius: var(--nb-radius); padding: 18px; margin-bottom: 20px;`;
-const PanelHead = styled.div`display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;`;
-const PanelTitle = styled.h3`margin: 0 0 8px; color: var(--nb-ink); font-size: 1.05rem;`;
+const Header = styled.div`margin-bottom: 20px;`;
+const Title = styled.h1`margin: 0; font-size: 28px; line-height: 36px; font-weight: 500; color: ${T.ink};`;
+const Sub = styled.p`margin: 4px 0 0; color: ${T.text2};`;
+const Tabs = styled.div`display: flex; gap: 4px; border-bottom: 1px solid ${T.line}; margin-bottom: 24px; overflow-x: auto;`;
+const TabBtn = styled.button`
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 40px; padding: 0 12px; margin-bottom: -1px;
+  background: none; border: none; cursor: pointer; white-space: nowrap; font: inherit; font-size: 14px;
+  color: ${(p) => (p.$active ? T.ink : T.text2)};
+  font-weight: ${(p) => (p.$active ? 500 : 400)};
+  border-bottom: 2px solid ${(p) => (p.$active ? T.accent : "transparent")};
+  transition: color 150ms ${T.ease}, border-color 150ms ${T.ease};
+  &:hover { color: ${T.ink}; }
+  &:focus-visible { outline: 2px solid ${T.accent}; outline-offset: -2px; border-radius: 6px; }
+`;
+const Count = styled(Figure)`
+  min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: ${T.accent}; color: #fff; font-size: 12px;
+`;
+const Cards = styled.div`display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;`;
+const surface = `background: ${T.surface}; border-radius: 12px; box-shadow: inset 0 0 0 1px ${T.line}, 0 1px 2px rgba(0, 0, 0, 0.04);`;
+const Card = styled.div`${surface} padding: 20px;`;
+const CardLabel = styled.div`color: ${T.text2};`;
+const CardValue = styled(Figure)`display: block; margin: 8px 0 4px; font-size: 28px; line-height: 32px; font-weight: 500; color: ${T.ink};`;
+const Panel = styled.div`${surface} padding: 20px; margin-bottom: 24px;`;
+const PanelHead = styled.div`display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;`;
+const SubHead = styled(PanelHead)`margin: 24px 0 8px;`;
+const PanelTitle = styled.h3`margin: 0 0 12px; color: ${T.ink}; font-size: 16px; line-height: 24px; font-weight: 500;`;
+const Toolbar = styled.div`display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;`;
 const Row = styled.div`display: flex; gap: 8px; align-items: center; flex-wrap: wrap;`;
-const Grid = styled.div`display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px;`;
-const Field = styled.div`display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;`;
-const Label = styled.label`font-size: 0.85rem; font-weight: 600; color: var(--nb-ink);`;
-const Input = styled.input`padding: 8px 10px; border: 1px solid var(--nb-border); border-radius: var(--nb-radius-sm); font-size: 0.95rem; background: #fff; color: var(--nb-ink); width: 100%; box-sizing: border-box;`;
-const Select = styled.select`padding: 8px 10px; border: 1px solid var(--nb-border); border-radius: var(--nb-radius-sm); background: #fff; color: var(--nb-ink);`;
-const TextArea = styled.textarea`padding: 8px 10px; border: 1px solid var(--nb-border); border-radius: var(--nb-radius-sm); font-size: 0.95rem; font-family: inherit; background: #fff; color: var(--nb-ink); width: 100%; box-sizing: border-box; resize: vertical;`;
-const Photos = styled.div`display: flex; gap: 10px; flex-wrap: wrap;`;
+const Grid = styled.div`display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px;`;
+const Field = styled.div`display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;`;
+const Label = styled.label`font-size: 13px; line-height: 20px; color: ${T.text2};`;
+const field = `
+  height: 36px; padding: 0 12px; box-sizing: border-box;
+  border: 1px solid ${T.lineStrong}; border-radius: 8px; background: ${T.surface}; color: ${T.ink};
+  font: inherit; font-size: 14px;
+  transition: border-color 150ms ${T.ease};
+  &:hover { border-color: rgba(31, 41, 55, 0.24); }
+  &:focus { outline: 2px solid ${T.accent}; outline-offset: 0; border-color: transparent; }
+`;
+const Input = styled.input`${field} width: 100%;`;
+const Select = styled.select`${field} padding-right: 32px;`;
+const TextArea = styled.textarea`${field} height: auto; padding: 8px 12px; width: 100%; resize: vertical; line-height: 20px;`;
+const Check = styled.label`display: flex; gap: 8px; align-items: center; margin: 8px 0; color: ${T.ink}; input { accent-color: var(--nb-blue); width: 16px; height: 16px; }`;
+const Actions = styled.div`display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;`;
+const TableWrap = styled.div`overflow-x: auto;`;
+const Table = styled.table`width: 100%; border-collapse: collapse;`;
+const Th = styled.th`
+  text-align: ${(p) => (p.$r ? "right" : "left")}; height: 36px; padding: 0 12px;
+  border-bottom: 1px solid ${T.line}; color: ${T.muted}; font-size: 13px; font-weight: 400; white-space: nowrap;
+`;
+const Td = styled.td`
+  text-align: ${(p) => (p.$r ? "right" : "left")}; padding: 12px; vertical-align: middle;
+  border-bottom: 1px solid ${T.line}; color: ${T.ink};
+  font-weight: ${(p) => (p.$strong ? 500 : 400)};
+  ${(p) => p.$nowrap && "white-space: nowrap;"}
+  tr:last-child > & { border-bottom: none; }
+`;
+const Muted = styled.div`color: ${T.muted}; font-size: 13px; line-height: 20px;`;
+const Note = styled.p`color: ${T.muted}; font-size: 13px; line-height: 20px; margin: 12px 0 0;`;
+const Trend = styled.span`display: inline-flex; align-items: center; gap: 4px; color: ${(p) => (p.$up ? T.pos : T.neg)};`;
+const Chips = styled.div`display: flex; gap: 8px; flex-wrap: wrap;`;
+const Chip = styled.button`
+  height: 32px; padding: 0 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px;
+  border: 1px solid ${(p) => (p.$on ? T.accent : T.lineStrong)};
+  background: ${(p) => (p.$on ? "rgba(0, 114, 188, 0.08)" : T.surface)};
+  color: ${(p) => (p.$on ? "#005a94" : T.text2)};
+  transition: background-color 150ms ${T.ease}, border-color 150ms ${T.ease}, color 150ms ${T.ease};
+  &:focus-visible { outline: 2px solid ${T.accent}; outline-offset: 2px; }
+`;
+const RewardCell = styled.div`display: flex; align-items: center; gap: 12px;`;
+const Photos = styled.div`display: flex; gap: 12px; flex-wrap: wrap;`;
 const Thumb = styled.div`
-  position: relative; width: 120px; height: 120px; border-radius: 10px; overflow: hidden; border: 1px solid var(--nb-border); background: var(--nb-muted);
+  position: relative; width: 120px; height: 120px; border-radius: 12px; overflow: hidden;
+  background: ${T.raised}; box-shadow: inset 0 0 0 1px ${T.line};
   img { width: 100%; height: 100%; object-fit: cover; display: block; }
 `;
 const ThumbActions = styled.div`
-  position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 4px; padding: 4px; background: rgba(0, 0, 0, 0.55);
-  button { flex: 1; background: #fff; border: none; border-radius: 4px; font-size: 0.7rem; padding: 3px 0; cursor: pointer; }
+  position: absolute; right: 4px; bottom: 4px; display: flex; gap: 4px;
+  button {
+    width: 28px; height: 28px; border: none; border-radius: 6px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.92); color: ${T.ink}; box-shadow: inset 0 0 0 1px ${T.line};
+    transition: background-color 150ms ${T.ease};
+    &:hover { background: #fff; }
+  }
 `;
-const CoverTag = styled.span`position: absolute; top: 4px; left: 4px; background: var(--nb-blue); color: #fff; font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;`;
-const NewTag = styled.span`position: absolute; top: 4px; right: 4px; background: #16a34a; color: #fff; font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;`;
+const CoverTag = styled.span`
+  position: absolute; top: 4px; left: 4px; height: 20px; padding: 0 6px; border-radius: 4px;
+  display: inline-flex; align-items: center; font-size: 12px;
+  background: ${(p) => (p.$new ? "rgba(255, 255, 255, 0.92)" : T.ink)}; color: ${(p) => (p.$new ? T.ink : "#fff")};
+`;
 const AddPhoto = styled.label`
-  position: relative; width: 120px; height: 120px; border-radius: 10px; border: 2px dashed var(--nb-border); display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 4px; cursor: pointer; color: var(--nb-blue); font-weight: 600; text-align: center; padding: 6px; box-sizing: border-box;
-  small { color: var(--nb-text-secondary); font-weight: 400; font-size: 0.68rem; }
+  position: relative; width: 120px; height: 120px; box-sizing: border-box; padding: 8px; border-radius: 12px;
+  border: 1.5px dashed ${T.lineStrong}; color: ${T.text2}; cursor: pointer; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  transition: border-color 150ms ${T.ease}, color 150ms ${T.ease};
+  small { color: ${T.muted}; font-size: 12px; line-height: 16px; }
   input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  &:hover { border-color: var(--nb-blue); }
+  &:hover { border-color: ${T.accent}; color: ${T.accent}; }
+  &:focus-within { outline: 2px solid ${T.accent}; outline-offset: 2px; }
 `;
-const SmallImg = styled.img`width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--nb-border); display: block;`;
-const NoImg = styled.div`width: 52px; height: 52px; border-radius: 8px; background: var(--nb-muted); color: var(--nb-text-secondary); font-size: 0.6rem; display: flex; align-items: center; justify-content: center; text-align: center;`;
-const Check = styled.label`display: flex; gap: 8px; align-items: center; margin: 8px 0; color: var(--nb-ink);`;
-const Primary = styled.button`background: var(--nb-blue); color: #fff; border: none; border-radius: var(--nb-radius-sm); padding: 9px 16px; font-weight: 600; cursor: pointer;`;
-const Ghost = styled.button`background: #fff; color: var(--nb-ink); border: 1px solid var(--nb-border); border-radius: var(--nb-radius-sm); padding: 8px 14px; cursor: pointer;`;
-const SmallBtn = styled.button`
-  background: ${(p) => (p.$primary ? "var(--nb-blue)" : "#fff")}; color: ${(p) => (p.$primary ? "#fff" : "var(--nb-ink)")};
-  border: 1px solid ${(p) => (p.$primary ? "var(--nb-blue)" : "var(--nb-border)")}; border-radius: 6px; padding: 5px 10px;
-  font-size: 0.8rem; cursor: pointer; margin-left: 4px;
-`;
-const Actions = styled.div`display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;`;
-const TableWrap = styled.div`overflow-x: auto;`;
-const Table = styled.table`width: 100%; border-collapse: collapse; font-size: 0.9rem;`;
-const Th = styled.th`text-align: ${(p) => (p.$r ? "right" : "left")}; padding: 10px 8px; border-bottom: 1px solid var(--nb-border); color: var(--nb-text-secondary); font-weight: 600; white-space: nowrap;`;
-const Td = styled.td`text-align: ${(p) => (p.$r ? "right" : "left")}; padding: 10px 8px; border-bottom: 1px solid var(--nb-border); color: var(--nb-ink); vertical-align: middle; font-variant-numeric: tabular-nums;`;
-const Muted = styled.span`color: var(--nb-text-secondary); font-size: 0.85rem;`;
-const Note = styled.p`color: var(--nb-text-secondary); font-size: 0.82rem; margin: 6px 0 12px;`;
-const Delta = styled.span`color: ${(p) => (p.$up ? "#15803d" : "#b91c1c")}; font-weight: 600;`;
-const TypeTag = styled.span`background: var(--nb-muted); border-radius: 4px; padding: 2px 6px; font-size: 0.75rem; text-transform: capitalize;`;
-const Chips = styled.div`display: flex; gap: 6px; flex-wrap: wrap;`;
-const Chip = styled.button`
-  border: 1px solid ${(p) => (p.$on ? "var(--nb-blue)" : "var(--nb-border)")}; background: ${(p) => (p.$on ? "var(--nb-blue)" : "#fff")};
-  color: ${(p) => (p.$on ? "#fff" : "var(--nb-ink)")}; border-radius: 16px; padding: 5px 12px; cursor: pointer; font-size: 0.85rem;
-`;
-const MsChip = styled.span`
-  border-radius: 12px; padding: 2px 8px; font-size: 0.75rem; white-space: nowrap;
-  background: ${(p) => (p.$state === "done" ? "#dcfce7" : p.$state === "missed" ? "#fee2e2" : "var(--nb-muted)")};
-  color: ${(p) => (p.$state === "done" ? "#166534" : p.$state === "missed" ? "#991b1b" : "var(--nb-text-secondary)")};
-`;
-const StatusTag = styled.span`
-  border-radius: 12px; padding: 2px 8px; font-size: 0.78rem; font-weight: 600;
-  background: ${(p) => ({ Pending: "#fef3c7", Approved: "#dbeafe", Fulfilled: "#dcfce7", Rejected: "#fee2e2" }[p.$s] || "var(--nb-muted)")};
-  color: ${(p) => ({ Pending: "#92400e", Approved: "#1e40af", Fulfilled: "#166534", Rejected: "#991b1b" }[p.$s] || "var(--nb-text-secondary)")};
-`;
-const ProgressWrap = styled.div`position: relative; height: 18px; background: var(--nb-muted); border-radius: 9px; overflow: hidden;`;
-const ProgressBar = styled.div`height: 100%; background: ${(p) => (p.$over ? "#16a34a" : "var(--nb-blue)")}; transition: width 0.3s;`;
-const ProgressText = styled.span`position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; color: var(--nb-ink);`;
-const Backdrop = styled.div`position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; z-index: 500; padding: 16px;`;
-const ModalBox = styled.div`background: #fff; border-radius: var(--nb-radius); padding: 20px; width: 100%; max-width: ${(p) => (p.$wide ? "900px" : "460px")}; max-height: 85vh; overflow-y: auto;`;
 
 export default GamificationAdmin;

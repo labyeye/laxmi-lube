@@ -2,17 +2,20 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import styled from "styled-components";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { fmtDate, fmtDateTime } from "../utils/dateFormat";
-import { Progress, imgUrl, REWARD_TYPES } from "./GamificationAdmin";
+import { LuArrowLeft, LuCircleCheck, LuCircleDashed, LuCircleX, LuHourglass, LuX } from "react-icons/lu";
+import {
+  T, inr, pts, plural, shortDate, shortDateTime, monthTitle, periodLabel, REWARD_TYPES, imgUrl,
+  MilestoneBar, Status, RewardPhoto, Segmented, Figure, Delta,
+  PrimaryBtn, SecondaryBtn, TextBtn, SheetBackdrop, SheetBox,
+} from "../components/rewards/RewardsUI";
 
 const API = "https://backend.laxmilube.in/api/gamification";
 const auth = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
 });
-const inr = (n) => `₹${Math.round(n || 0).toLocaleString("en-IN")}`;
-const pts = (n) => Math.round(n || 0).toLocaleString("en-IN");
 const errMsg = (e) => e.response?.data?.message || e.message || "Something went wrong";
 const LAST_SEEN_KEY = "rewardsLastSeen";
+const BOARD_SORTS = [["pointsEarned", "Points"], ["collectionValue", "Collection"], ["orderValue", "Orders"], ["improvementPct", "Most improved"]];
 
 const StaffRewards = () => {
   const navigate = useNavigate();
@@ -22,10 +25,8 @@ const StaffRewards = () => {
   const [board, setBoard] = useState([]);
   const [boardSort, setBoardSort] = useState("pointsEarned");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [viewing, setViewing] = useState(null); // reward shown in the details sheet
-  const [photoIdx, setPhotoIdx] = useState(0);
   const [lastSeen] = useState(() => Number(localStorage.getItem(LAST_SEEN_KEY)) || 0);
+  const [viewing, setViewing] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -46,33 +47,14 @@ const StaffRewards = () => {
     return () => localStorage.setItem(LAST_SEEN_KEY, String(Date.now()));
   }, [load]);
 
-  const newEntries = useMemo(
-    () => (data?.ledger || []).filter((l) => new Date(l.createdAt).getTime() > lastSeen),
-    [data, lastSeen],
-  );
-  const newPoints = newEntries.reduce((a, l) => a + l.points, 0);
+  const isNew = useCallback((l) => lastSeen > 0 && new Date(l.createdAt).getTime() > lastSeen, [lastSeen]);
+  const newPoints = useMemo(() => (data?.ledger || []).filter(isNew).reduce((a, l) => a + l.points, 0), [data, isNew]);
 
   const ranked = useMemo(
     () => [...board].sort((a, b) => (b[boardSort] ?? -Infinity) - (a[boardSort] ?? -Infinity)),
     [board, boardSort],
   );
   const myRank = ranked.findIndex((r) => r.staffId === myId) + 1;
-
-  const redeem = async (reward) => {
-    const note = window.prompt(`Redeem "${reward.name}" for ${pts(reward.pointsCost)} points?\nAdd a note for the admin (optional):`, "");
-    if (note === null) return;
-    setBusy(true);
-    try {
-      await axios.post(`${API}/redemptions`, { rewardId: reward._id, note }, auth());
-      alert("Request sent. Your points are held until the admin approves it.");
-      setViewing(null);
-      load();
-    } catch (e) {
-      alert(errMsg(e));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const cancel = async (r) => {
     if (!window.confirm("Cancel this request and get your points back?")) return;
@@ -84,287 +66,449 @@ const StaffRewards = () => {
     }
   };
 
+  const header = (
+    <Top>
+      <Back type="button" onClick={() => navigate("/staff")}>
+        <LuArrowLeft size={16} strokeWidth={1.5} aria-hidden /> Dashboard
+      </Back>
+      <div>
+        <H1>My rewards</H1>
+        <Meta>{monthTitle()}</Meta>
+      </div>
+    </Top>
+  );
+
   if (error) {
     return (
       <Page>
-        <Top><Back onClick={() => navigate("/staff")}>← Dashboard</Back></Top>
-        <Box>{error} <Btn onClick={load}>Retry</Btn></Box>
+        {header}
+        <Card><p style={{ margin: "0 0 12px" }}>{error}</p><SecondaryBtn onClick={load}>Try again</SecondaryBtn></Card>
       </Page>
     );
   }
-  if (!data) return <Page><Muted>Loading your rewards…</Muted></Page>;
+  if (!data) return <Page>{header}<Meta>Loading</Meta></Page>;
 
   const s = data.settings;
   const canRedeemAtAll = s.enabled && !data.excluded && data.balance >= s.minRedeemPoints;
+  const boardValue = (r) => {
+    if (boardSort === "pointsEarned") return <Figure>{pts(r.pointsEarned)}</Figure>;
+    if (boardSort === "collectionValue") return <Figure>{inr(r.collectionValue)}</Figure>;
+    if (boardSort === "orderValue") return <Figure>{inr(r.orderValue)}</Figure>;
+    if (r.improvementPct == null) return <Figure style={{ color: T.muted }}>—</Figure>;
+    return <Delta $up={r.improvementPct >= 0}>{r.improvementPct >= 0 ? "+" : "−"}{Math.abs(r.improvementPct).toFixed(0)}%</Delta>;
+  };
 
   return (
     <Page>
-      <Top>
-        <Back onClick={() => navigate("/staff")}>← Dashboard</Back>
-        <h1>My Rewards</h1>
-      </Top>
+      {header}
 
-      {data.excluded && <Banner>You are not part of the rewards programme right now. Please speak to your admin.</Banner>}
-      {!s.enabled && <Banner>The rewards programme is paused.</Banner>}
-      {newPoints !== 0 && lastSeen > 0 && (
-        <Banner $good={newPoints > 0}>
-          {newPoints > 0 ? `🎉 You earned ${pts(newPoints)} points since your last visit!` : `${pts(newPoints)} points since your last visit — see history below.`}
-        </Banner>
-      )}
+      {data.excluded && <Notice>You are not part of the rewards programme right now. Please speak to your admin</Notice>}
+      {!s.enabled && <Notice>The rewards programme is paused</Notice>}
 
-      <Hero>
-        <div>
-          <HeroLabel>Points balance</HeroLabel>
-          <HeroValue>{pts(data.balance)}</HeroValue>
-          <Muted>Worth about {inr(data.balance * s.pointValueRupees)}</Muted>
-          {data.expiring && (
-            <Warn>{pts(data.expiring.points)} points expire on {fmtDate(data.expiring.on)} — redeem them before then.</Warn>
-          )}
-        </div>
-        <HeroStats>
-          <Stat><span>This month's orders</span><b>{inr(data.thisMonth.orderValue)}</b></Stat>
-          <Stat><span>This month's collection</span><b>{inr(data.thisMonth.collectionValue)}</b></Stat>
-          <Stat><span>Points earned this month</span><b>{pts(data.thisMonth.pointsEarned)}</b></Stat>
-          {myRank > 0 && <Stat><span>Your rank</span><b>#{myRank} of {ranked.length}</b></Stat>}
-        </HeroStats>
-      </Hero>
+      <Card as="section" aria-label="Points balance">
+        <Hero>
+          <div>
+            <Label>Points balance</Label>
+            <Balance>{pts(data.balance)}</Balance>
+            <Meta>Worth about {inr(data.balance * s.pointValueRupees)}</Meta>
+            {newPoints !== 0 && (
+              <SinceVisit>
+                <Delta $up={newPoints > 0}>{newPoints > 0 ? "+" : "−"}{pts(Math.abs(newPoints))}</Delta> since your last visit
+              </SinceVisit>
+            )}
+          </div>
+          <Stats>
+            <div><Label>Orders this month</Label><Figure>{inr(data.thisMonth.orderValue)}</Figure></div>
+            <div><Label>Collection this month</Label><Figure>{inr(data.thisMonth.collectionValue)}</Figure></div>
+            <div><Label>Earned this month</Label><Figure>{pts(data.thisMonth.pointsEarned)}</Figure></div>
+            {myRank > 0 && <div><Label>Rank</Label><Figure>{myRank} of {ranked.length}</Figure></div>}
+          </Stats>
+        </Hero>
+        {data.expiring && (
+          <Expiry>
+            <LuHourglass size={16} strokeWidth={1.5} aria-hidden />
+            {plural(data.expiring.points, "point")} expire on {shortDate(data.expiring.on)}. Redeem them before then
+          </Expiry>
+        )}
+      </Card>
 
       <Rules>
-        <b>How you earn:</b> {pts(s.collectionPointsPer1000)} points per ₹1,000 collected
-        {s.collectionsRequireVerification && " (after it is verified)"} · {pts(s.orderPointsPer1000)} points per ₹1,000 of approved orders · plus bonus points for target milestones.
-        {s.expiryMonths > 0 && ` Points are valid for ${s.expiryMonths} months.`}
-        {s.minRedeemPoints > 0 && ` You can redeem once you have ${pts(s.minRedeemPoints)} points.`}
+        {plural(s.collectionPointsPer1000, "point")} per ₹1,000 collected{s.collectionsRequireVerification ? " once verified" : ""},{" "}
+        {plural(s.orderPointsPer1000, "point")} per ₹1,000 of approved orders, plus bonus points at each target milestone.
+        {s.expiryMonths > 0 && ` Points stay valid for ${s.expiryMonths} months.`}
+        {s.minRedeemPoints > 0 && ` Redeem from ${plural(s.minRedeemPoints, "point")}.`}
       </Rules>
 
       <Section>
         <H2>My targets</H2>
-        {!data.targets.length && <Muted>No active targets right now.</Muted>}
+        {!data.targets.length && <Card><Meta>No active targets right now</Meta></Card>}
         {data.targets.map((t) => (
-          <Box key={t._id}>
-            <RowBetween>
+          <Card key={t._id}>
+            <Row>
               <div>
-                <b>{t.title || (t.metric === "order_value" ? "Order target" : "Collection target")}</b>
-                <div><Muted>{fmtDate(t.startDate)} – {fmtDate(t.endDate)}</Muted></div>
+                <CardTitle>{t.title || (t.metric === "order_value" ? "Order target" : "Collection target")}</CardTitle>
+                <Meta>{periodLabel(t.startDate, t.endDate)}</Meta>
               </div>
-              <div style={{ textAlign: "right" }}>
-                <b>{inr(t.achieved)}</b> <Muted>of {inr(t.targetAmount)}</Muted>
-              </div>
-            </RowBetween>
-            <div style={{ margin: "10px 0" }}><Progress value={t.percentAchieved} /></div>
-            {t.nextMilestone ? (
-              <Next>
-                <b>{inr(t.nextMilestone.remaining)}</b> more to unlock <b>{pts(t.nextMilestone.bonusPoints)} points</b> ({t.nextMilestone.label}
-                {t.nextMilestone.dueDate ? `, by ${fmtDate(t.nextMilestone.dueDate)}` : ""})
-              </Next>
-            ) : (
-              <Next $done>All milestones done. Great work!</Next>
-            )}
-            <Milestones>
-              {t.milestones.map((m) => (
-                <Ms key={m._id} $state={m.reached ? "done" : m.missed ? "missed" : "open"}>
-                  <span>{m.reached ? "✓" : m.missed ? "✗" : "○"} {m.label}</span>
-                  <span>{inr(m.amount)}{m.dueDate ? ` by ${fmtDate(m.dueDate)}` : ""}</span>
-                  <b>+{pts(m.bonusPoints)}</b>
-                </Ms>
-              ))}
-            </Milestones>
-          </Box>
+              <Right>
+                <Figure style={{ fontSize: 16, color: T.ink }}>{inr(t.achieved)}</Figure>
+                <Meta>of <Figure>{inr(t.targetAmount)}</Figure> · <Figure>{t.percentAchieved.toFixed(0)}%</Figure></Meta>
+              </Right>
+            </Row>
+            <div style={{ margin: "12px 0" }}><MilestoneBar percent={t.percentAchieved} milestones={t.milestones} /></div>
+            <Next>
+              {t.nextMilestone ? (
+                <>
+                  <Figure style={{ color: T.ink }}>{inr(t.nextMilestone.remaining)}</Figure> to {t.nextMilestone.label}
+                  {t.nextMilestone.dueDate ? ` by ${shortDate(t.nextMilestone.dueDate)}` : ""}, worth{" "}
+                  <Figure style={{ color: T.ink }}>+{pts(t.nextMilestone.bonusPoints)}</Figure> points
+                </>
+              ) : "Every milestone on this target is done"}
+            </Next>
+            <MsList>
+              {t.milestones.map((m) => {
+                const Icon = m.reached ? LuCircleCheck : m.missed ? LuCircleX : LuCircleDashed;
+                return (
+                  <MsRow key={m._id} $state={m.reached ? "done" : m.missed ? "missed" : "open"}>
+                    <Icon size={16} strokeWidth={1.5} aria-label={m.reached ? "Reached" : m.missed ? "Missed" : "Open"} />
+                    <span className="name">{m.label}</span>
+                    <Figure className="amt">{inr(m.amount)}{m.dueDate ? ` by ${shortDate(m.dueDate)}` : ""}</Figure>
+                    <Figure className="bonus">+{pts(m.bonusPoints)}</Figure>
+                  </MsRow>
+                );
+              })}
+            </MsList>
+          </Card>
         ))}
       </Section>
 
       <Section>
-        <RowBetween>
-          <H2>Leaderboard — this month</H2>
-          <select value={boardSort} onChange={(e) => setBoardSort(e.target.value)}>
-            <option value="pointsEarned">Points</option>
-            <option value="collectionValue">Collection</option>
-            <option value="orderValue">Orders</option>
-            <option value="improvementPct">Most improved</option>
-          </select>
-        </RowBetween>
-        <Box>
+        <Row style={{ marginBottom: 12, alignItems: "center" }}>
+          <H2 style={{ margin: 0 }}>Leaderboard</H2>
+          <Segmented value={boardSort} onChange={setBoardSort} options={BOARD_SORTS} label="Rank by" />
+        </Row>
+        <Card $flush>
           {ranked.map((r, i) => (
             <BoardRow key={r.staffId} $me={r.staffId === myId}>
-              <span>{i < 3 ? ["🥇", "🥈", "🥉"][i] : `#${i + 1}`}</span>
-              <span>{r.name}{r.staffId === myId && " (you)"}</span>
-              <b>
-                {boardSort === "pointsEarned" && `${pts(r.pointsEarned)} pts`}
-                {boardSort === "collectionValue" && inr(r.collectionValue)}
-                {boardSort === "orderValue" && inr(r.orderValue)}
-                {boardSort === "improvementPct" && (r.improvementPct == null ? "—" : `${r.improvementPct >= 0 ? "+" : ""}${r.improvementPct.toFixed(0)}%`)}
-              </b>
+              <Figure className="rank">{i + 1}</Figure>
+              <span>{r.name}{r.staffId === myId && <YouTag>You</YouTag>}</span>
+              {boardValue(r)}
             </BoardRow>
           ))}
-        </Box>
+          {!ranked.length && <Empty>No one on the board yet</Empty>}
+        </Card>
       </Section>
 
       <Section>
-        <H2>Rewards you can get</H2>
+        <H2>Rewards</H2>
         <RewardGrid>
           {data.rewards.map((r) => {
             const short = Math.max(0, r.pointsCost - data.balance);
             const out = r.stock !== null && r.stock <= 0;
             return (
-              <RewardCard key={r._id}>
-                <CoverBtn type="button" onClick={() => { setViewing(r); setPhotoIdx(0); }} aria-label={`View ${r.name}`}>
-                  {r.images?.[0] ? <img src={imgUrl(r.images[0])} alt={r.name} loading="lazy" /> : <NoPhoto>{REWARD_TYPES[r.type] || "Reward"}</NoPhoto>}
-                  {r.images?.length > 1 && <PhotoCount>{r.images.length} photos</PhotoCount>}
-                </CoverBtn>
-                <b>{r.name}</b>
-                {r.description && <Muted>{r.description}</Muted>}
-                <DetailsLink type="button" onClick={() => { setViewing(r); setPhotoIdx(0); }}>View details</DetailsLink>
-                <Cost>{pts(r.pointsCost)} pts</Cost>
-                <Progress value={Math.min(100, (Math.max(0, data.balance) / r.pointsCost) * 100)} />
-                <Btn disabled={busy || short > 0 || out || !canRedeemAtAll} onClick={() => redeem(r)}>
-                  {out ? "Out of stock" : short > 0 ? `${pts(short)} more points` : !canRedeemAtAll ? "Not available" : "Redeem"}
-                </Btn>
+              <RewardCard key={r._id} type="button" onClick={() => setViewing(r)} aria-label={`${r.name}, ${pts(r.pointsCost)} points`}>
+                <RewardPhoto src={r.images?.[0]} alt={r.name} />
+                <RewardBody>
+                  <CardTitle as="span">{r.name}</CardTitle>
+                  {r.description && <Meta>{r.description}</Meta>}
+                  <Figure className="cost">{plural(r.pointsCost, "point")}</Figure>
+                  {out ? <Meta>Out of stock</Meta>
+                    : short > 0 ? (
+                      <>
+                        <MilestoneBar compact percent={(Math.max(0, data.balance) / r.pointsCost) * 100} />
+                        <Meta>{plural(short, "point")} to go</Meta>
+                      </>
+                    ) : <Ready>You can redeem this</Ready>}
+                </RewardBody>
               </RewardCard>
             );
           })}
-          {!data.rewards.length && <Muted>No rewards added yet.</Muted>}
         </RewardGrid>
+        {!data.rewards.length && <Card><Meta>No rewards added yet</Meta></Card>}
       </Section>
 
       {data.redemptions.length > 0 && (
         <Section>
           <H2>My requests</H2>
-          <Box>
+          <Card $flush>
             {data.redemptions.map((r) => (
-              <BoardRow key={r._id}>
-                <span>{fmtDate(r.createdAt)}</span>
-                <span>
-                  {r.rewardImage && <HistImg src={imgUrl(r.rewardImage)} alt="" />}
-                  {r.rewardName} · {pts(r.pointsCost)} pts
-                  {r.adminNote && <><br /><Muted>Admin: {r.adminNote}</Muted></>}
-                </span>
-                <span>
-                  <Status $s={r.status}>{r.status}</Status>
-                  {r.status === "Pending" && <LinkBtn onClick={() => cancel(r)}>Cancel</LinkBtn>}
-                </span>
-              </BoardRow>
+              <ReqRow key={r._id}>
+                <RewardPhoto src={r.rewardImage} size={40} />
+                <div>
+                  <div>{r.rewardName}</div>
+                  <Meta>
+                    {shortDate(r.createdAt)} · <Figure>{plural(r.pointsCost, "point")}</Figure>
+                    {r.adminNote && <> · {r.adminNote}</>}
+                  </Meta>
+                </div>
+                <ReqEnd>
+                  <Status s={r.status} />
+                  {r.status === "Pending" && <TextBtn $danger onClick={() => cancel(r)}>Cancel</TextBtn>}
+                </ReqEnd>
+              </ReqRow>
             ))}
-          </Box>
+          </Card>
         </Section>
       )}
 
       <Section>
         <H2>Points history</H2>
-        <Box>
+        <Card $flush>
           {data.ledger.map((l) => (
-            <BoardRow key={l._id} $new={new Date(l.createdAt).getTime() > lastSeen && lastSeen > 0}>
-              <span>{fmtDateTime(l.createdAt)}</span>
+            <HistRow key={l._id}>
+              <Figure className="when">
+                {isNew(l) && <NewDot title="New since your last visit" />}
+                {shortDateTime(l.createdAt)}
+              </Figure>
               <span>{l.description}</span>
-              <Pts $up={l.points >= 0}>{l.points > 0 ? "+" : ""}{pts(l.points)}</Pts>
-            </BoardRow>
+              <Delta $up={l.points >= 0}>{l.points > 0 ? "+" : l.points < 0 ? "−" : ""}{pts(Math.abs(l.points))}</Delta>
+            </HistRow>
           ))}
-          {!data.ledger.length && <Muted>No points yet. Approved orders and verified collections will show up here.</Muted>}
-        </Box>
+          {!data.ledger.length && <Empty>No points yet. Approved orders and verified collections show up here</Empty>}
+        </Card>
       </Section>
-      {viewing && (() => {
-        const r = viewing;
-        const imgs = r.images || [];
-        const short = Math.max(0, r.pointsCost - data.balance);
-        const out = r.stock !== null && r.stock <= 0;
-        return (
-          <Backdrop onClick={() => setViewing(null)}>
-            <Sheet onClick={(e) => e.stopPropagation()}>
-              <SheetClose type="button" onClick={() => setViewing(null)}>✕</SheetClose>
-              {imgs.length > 0 && (
-                <>
-                  <BigPhoto src={imgUrl(imgs[photoIdx] || imgs[0])} alt={r.name} />
-                  {imgs.length > 1 && (
-                    <ThumbRow>
-                      {imgs.map((p, i) => (
-                        <ThumbBtn key={p} type="button" $on={i === photoIdx} onClick={() => setPhotoIdx(i)}>
-                          <img src={imgUrl(p)} alt="" />
-                        </ThumbBtn>
-                      ))}
-                    </ThumbRow>
-                  )}
-                </>
-              )}
-              <h3 style={{ margin: "12px 0 4px" }}>{r.name}</h3>
-              <Muted>{REWARD_TYPES[r.type]}{r.type === "cash" ? ` · ${inr(r.cashValue)}` : ""}{r.stock != null ? ` · ${r.stock} left` : ""}</Muted>
-              <Cost style={{ margin: "8px 0" }}>{pts(r.pointsCost)} pts</Cost>
-              {r.description && <p style={{ margin: "6px 0" }}>{r.description}</p>}
-              {r.details && <><SheetH>Details</SheetH><Pre>{r.details}</Pre></>}
-              {r.terms && <><SheetH>Terms & conditions</SheetH><Pre $small>{r.terms}</Pre></>}
-              <Btn style={{ width: "100%", marginTop: 14 }} disabled={busy || short > 0 || out || !canRedeemAtAll} onClick={() => redeem(r)}>
-                {out ? "Out of stock" : short > 0 ? `You need ${pts(short)} more points` : !canRedeemAtAll ? "Not available" : `Redeem for ${pts(r.pointsCost)} points`}
-              </Btn>
-            </Sheet>
-          </Backdrop>
-        );
-      })()}
+
+      {viewing && (
+        <RewardSheet
+          reward={viewing}
+          balance={data.balance}
+          canRedeemAtAll={canRedeemAtAll}
+          minRedeem={s.minRedeemPoints}
+          onClose={() => setViewing(null)}
+          onRedeemed={load}
+        />
+      )}
     </Page>
   );
 };
 
-const Page = styled.div`max-width: 900px; margin: 0 auto; padding: 16px; color: var(--nb-ink); background: var(--nb-white); min-height: 100vh;`;
-const Top = styled.div`display: flex; align-items: center; gap: 12px; h1 { margin: 0; font-size: 1.4rem; }`;
-const Back = styled.button`background: #fff; border: 1px solid var(--nb-border); border-radius: 8px; padding: 6px 12px; cursor: pointer;`;
-const Banner = styled.div`margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: ${(p) => (p.$good ? "#dcfce7" : "#fef3c7")}; color: ${(p) => (p.$good ? "#166534" : "#92400e")}; font-weight: 600;`;
-const Hero = styled.div`margin-top: 16px; background: var(--nb-cream); border: 1px solid var(--nb-border); border-radius: 14px; padding: 18px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;`;
-const HeroLabel = styled.div`color: var(--nb-text-secondary); font-size: 0.9rem;`;
-const HeroValue = styled.div`font-size: 2.6rem; font-weight: 800; color: var(--nb-blue); font-variant-numeric: tabular-nums;`;
-const HeroStats = styled.div`display: grid; grid-template-columns: repeat(2, minmax(140px, 1fr)); gap: 10px 20px;`;
-const Stat = styled.div`display: flex; flex-direction: column; span { color: var(--nb-text-secondary); font-size: 0.8rem; } b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }`;
-const Warn = styled.div`margin-top: 8px; color: #b45309; font-size: 0.85rem; font-weight: 600;`;
-const Rules = styled.p`font-size: 0.85rem; color: var(--nb-text-secondary); margin: 12px 2px;`;
-const Section = styled.section`margin-top: 22px;`;
-const H2 = styled.h2`font-size: 1.1rem; margin: 0 0 10px;`;
-const Box = styled.div`background: var(--nb-cream); border: 1px solid var(--nb-border); border-radius: 12px; padding: 14px; margin-bottom: 12px;`;
-const RowBetween = styled.div`display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;`;
-const Next = styled.div`font-size: 0.9rem; padding: 8px 10px; border-radius: 8px; background: ${(p) => (p.$done ? "#dcfce7" : "var(--nb-muted)")};`;
-const Milestones = styled.div`margin-top: 10px; display: flex; flex-direction: column; gap: 4px;`;
-const Ms = styled.div`
-  display: grid; grid-template-columns: 1fr auto 70px; gap: 8px; font-size: 0.85rem; padding: 4px 0;
-  color: ${(p) => (p.$state === "done" ? "#166534" : p.$state === "missed" ? "#9ca3af" : "var(--nb-ink)")};
-  b { text-align: right; }
+// Details sheet: all photos, details, terms, and redeeming with an optional note.
+const RewardSheet = ({ reward: r, balance, canRedeemAtAll, minRedeem, onClose, onRedeemed }) => {
+  const [idx, setIdx] = useState(0);
+  const [note, setNote] = useState("");
+  const [state, setState] = useState({ busy: false, done: false, error: "" });
+  const imgs = r.images || [];
+  const short = Math.max(0, r.pointsCost - balance);
+  const out = r.stock !== null && r.stock <= 0;
+
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const redeem = async () => {
+    setState({ busy: true, done: false, error: "" });
+    try {
+      await axios.post(`${API}/redemptions`, { rewardId: r._id, note }, auth());
+      setState({ busy: false, done: true, error: "" });
+      onRedeemed();
+    } catch (e) {
+      setState({ busy: false, done: false, error: errMsg(e) });
+    }
+  };
+
+  const blocked = out ? "Out of stock"
+    : short > 0 ? `${plural(short, "point")} to go`
+    : !canRedeemAtAll ? (balance < minRedeem ? `Redeem from ${plural(minRedeem, "point")}` : "Not available right now")
+    : null;
+
+  return (
+    <SheetBackdrop onClick={onClose}>
+      <SheetBox role="dialog" aria-modal="true" aria-label={r.name} onClick={(e) => e.stopPropagation()}>
+        <CloseBtn type="button" onClick={onClose} aria-label="Close"><LuX size={16} strokeWidth={1.5} /></CloseBtn>
+        {imgs.length > 0 ? (
+          <>
+            <BigPhoto src={imgUrl(imgs[idx] || imgs[0])} alt={r.name} />
+            {imgs.length > 1 && (
+              <Thumbs>
+                {imgs.map((p, i) => (
+                  <ThumbBtn key={p} type="button" $on={i === idx} onClick={() => setIdx(i)} aria-label={`Photo ${i + 1}`}>
+                    <img src={imgUrl(p)} alt="" />
+                  </ThumbBtn>
+                ))}
+              </Thumbs>
+            )}
+          </>
+        ) : <RewardPhoto ratio="16 / 9" />}
+
+        <SheetTitle>{r.name}</SheetTitle>
+        <Meta>
+          {REWARD_TYPES[r.type]}{r.type === "cash" ? ` · ${inr(r.cashValue)}` : ""}{r.stock != null ? ` · ${r.stock} left` : ""}
+        </Meta>
+        <Figure style={{ display: "block", margin: "12px 0", fontSize: 20, lineHeight: "28px", color: T.ink }}>{plural(r.pointsCost, "point")}</Figure>
+        {r.description && <Para>{r.description}</Para>}
+        {r.details && <><SubH>Details</SubH><Para $pre>{r.details}</Para></>}
+        {r.terms && <><SubH>Terms</SubH><Para $pre $muted>{r.terms}</Para></>}
+
+        {state.done ? (
+          <Result>
+            <LuCircleCheck size={16} strokeWidth={1.5} aria-hidden />
+            <span>Request sent. {plural(r.pointsCost, "point")} are on hold until your admin approves it</span>
+            <SecondaryBtn type="button" onClick={onClose}>Done</SecondaryBtn>
+          </Result>
+        ) : (
+          <RedeemBox>
+            {!blocked && (
+              <>
+                <SubH as="label" htmlFor="redeem-note">Note for your admin (optional)</SubH>
+                <NoteInput id="redeem-note" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Size, colour or when you need it" />
+              </>
+            )}
+            {state.error && <ErrorText role="alert">{state.error}</ErrorText>}
+            <PrimaryBtn type="button" style={{ width: "100%", height: 44 }} disabled={!!blocked || state.busy} onClick={redeem}>
+              {blocked || (state.busy ? "Sending request" : `Redeem for ${plural(r.pointsCost, "point")}`)}
+            </PrimaryBtn>
+          </RedeemBox>
+        )}
+      </SheetBox>
+    </SheetBackdrop>
+  );
+};
+
+// ── Styles ─────────────────────────────────────────────────────────────────
+const Page = styled.main`
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  color: ${T.ink};
+  font-size: 14px;
+  line-height: 20px;
+`;
+const Top = styled.header`display: flex; align-items: center; gap: 16px; margin-bottom: 24px;`;
+const Back = styled(SecondaryBtn)`height: 32px; padding: 0 12px 0 8px; gap: 4px; font-size: 13px;`;
+const H1 = styled.h1`margin: 0; font-size: 24px; line-height: 32px; font-weight: 500;`;
+const H2 = styled.h2`margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 500;`;
+const Meta = styled.div`color: ${T.muted}; font-size: 13px; line-height: 20px;`;
+const Label = styled.div`color: ${T.text2}; font-size: 13px; line-height: 20px;`;
+const Notice = styled.div`margin-bottom: 16px; padding: 12px 16px; border-radius: 8px; background: ${T.raised}; color: ${T.text2};`;
+const Card = styled.div`
+  background: ${T.surface};
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px ${T.line}, 0 1px 2px rgba(0, 0, 0, 0.04);
+  padding: ${(p) => (p.$flush ? "4px 0" : "20px")};
+  & + & { margin-top: 12px; }
+`;
+const Hero = styled.div`display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;`;
+const Balance = styled(Figure)`display: block; margin: 4px 0; font-size: 40px; line-height: 44px; font-weight: 500; color: ${T.ink};`;
+const SinceVisit = styled.div`margin-top: 8px; color: ${T.text2}; font-size: 13px;`;
+const Stats = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, auto));
+  gap: 16px 32px;
+  align-content: start;
+  ${Figure} { font-size: 16px; line-height: 24px; color: ${T.ink}; }
+`;
+const Expiry = styled.div`
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 16px; padding-top: 16px; border-top: 1px solid ${T.line};
+  color: ${T.warn}; font-size: 13px;
+`;
+const Rules = styled.p`margin: 12px 4px 0; color: ${T.muted}; font-size: 13px; line-height: 20px;`;
+const Section = styled.section`margin-top: 32px;`;
+const Row = styled.div`display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;`;
+const Right = styled.div`text-align: right;`;
+const CardTitle = styled.div`font-size: 15px; line-height: 20px; font-weight: 500; color: ${T.ink};`;
+const Next = styled.div`color: ${T.text2}; font-size: 13px;`;
+const MsList = styled.div`margin-top: 12px; border-top: 1px solid ${T.line}; padding-top: 4px;`;
+const MsRow = styled.div`
+  display: grid;
+  grid-template-columns: 16px 1fr auto 56px;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  color: ${(p) => (p.$state === "missed" ? T.muted : T.ink)};
+  svg { color: ${(p) => (p.$state === "done" ? T.pos : T.muted)}; }
+  .amt { color: ${T.muted}; font-size: 13px; }
+  .bonus { text-align: right; color: ${(p) => (p.$state === "done" ? T.ink : T.muted)}; }
+  ${(p) => p.$state === "missed" && ".name { text-decoration: line-through; text-decoration-color: rgba(31,41,55,0.3); }"}
+  @media (max-width: 480px) { grid-template-columns: 16px 1fr 48px; .amt { display: none; } }
 `;
 const BoardRow = styled.div`
-  display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; padding: 8px 6px;
-  border-bottom: 1px solid var(--nb-border); font-size: 0.9rem;
-  background: ${(p) => (p.$me ? "var(--nb-blue-light)" : p.$new ? "#f0fdf4" : "transparent")};
-  &:last-child { border-bottom: none; }
-  @media (max-width: 520px) { grid-template-columns: 70px 1fr auto; font-size: 0.82rem; }
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  background: ${(p) => (p.$me ? T.raised : "transparent")};
+  .rank { color: ${T.muted}; }
+  & + & { border-top: 1px solid ${T.line}; }
 `;
-const RewardGrid = styled.div`display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;`;
-const RewardCard = styled.div`background: var(--nb-cream); border: 1px solid var(--nb-border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;`;
-const Cost = styled.div`font-size: 1.2rem; font-weight: 700; color: var(--nb-blue);`;
-const Btn = styled.button`
-  background: var(--nb-blue); color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-weight: 600; cursor: pointer;
-  &:disabled { background: var(--nb-muted); color: var(--nb-text-secondary); cursor: not-allowed; }
+const YouTag = styled.span`margin-left: 8px; color: ${T.accent}; font-size: 12px;`;
+const Empty = styled.div`padding: 16px 20px; color: ${T.muted};`;
+const RewardGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  @media (max-width: 480px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 `;
-const LinkBtn = styled.button`background: none; border: none; color: #b91c1c; cursor: pointer; margin-left: 8px; font-size: 0.8rem;`;
-const Status = styled.span`
-  border-radius: 12px; padding: 2px 8px; font-size: 0.78rem; font-weight: 600;
-  background: ${(p) => ({ Pending: "#fef3c7", Approved: "#dbeafe", Fulfilled: "#dcfce7", Rejected: "#fee2e2" }[p.$s] || "var(--nb-muted)")};
+const RewardCard = styled.button`
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 8px; border: none; border-radius: 12px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: ${T.surface};
+  box-shadow: inset 0 0 0 1px ${T.line}, 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 150ms ${T.ease};
+  &:hover { box-shadow: inset 0 0 0 1px ${T.lineStrong}, 0 1px 2px rgba(0, 0, 0, 0.06); }
+  &:focus-visible { outline: 2px solid ${T.accent}; outline-offset: 2px; }
 `;
-const Pts = styled.b`color: ${(p) => (p.$up ? "#15803d" : "#b91c1c")}; font-variant-numeric: tabular-nums;`;
-const CoverBtn = styled.button`
-  position: relative; padding: 0; border: none; background: var(--nb-muted); border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; cursor: pointer;
-  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+const RewardBody = styled.div`
+  display: flex; flex-direction: column; gap: 4px; padding: 0 4px 4px;
+  .cost { margin-top: 4px; font-size: 15px; color: ${T.ink}; }
 `;
-const NoPhoto = styled.div`width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--nb-text-secondary); font-size: 0.85rem;`;
-const PhotoCount = styled.span`position: absolute; right: 6px; bottom: 6px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px;`;
-const DetailsLink = styled.button`background: none; border: none; padding: 0; color: var(--nb-blue); font-size: 0.82rem; text-align: left; cursor: pointer;`;
-const Backdrop = styled.div`position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: flex-end; justify-content: center; z-index: 500; @media (min-width: 640px) { align-items: center; padding: 16px; }`;
-const Sheet = styled.div`
-  position: relative; background: #fff; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; padding: 16px;
-  border-radius: 16px 16px 0 0; box-sizing: border-box; @media (min-width: 640px) { border-radius: 16px; }
+const Ready = styled.div`color: ${T.accent}; font-size: 13px;`;
+const ReqRow = styled.div`
+  display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px;
+  padding: 12px 20px;
+  & + & { border-top: 1px solid ${T.line}; }
 `;
-const SheetClose = styled.button`position: absolute; top: 10px; right: 10px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.9); box-shadow: var(--nb-shadow-sm); cursor: pointer; font-size: 1rem;`;
-const BigPhoto = styled.img`width: 100%; max-height: 360px; object-fit: contain; background: var(--nb-muted); border-radius: 12px; display: block;`;
-const ThumbRow = styled.div`display: flex; gap: 6px; margin-top: 8px; overflow-x: auto;`;
+const ReqEnd = styled.div`display: flex; align-items: center; gap: 4px;`;
+const HistRow = styled.div`
+  display: grid; grid-template-columns: 120px 1fr auto; align-items: center; gap: 12px;
+  min-height: 44px; padding: 8px 20px; box-sizing: border-box;
+  .when { position: relative; color: ${T.muted}; font-size: 12px; white-space: nowrap; }
+  & + & { border-top: 1px solid ${T.line}; }
+  @media (max-width: 480px) { grid-template-columns: 1fr auto; .when { grid-column: 1 / -1; } }
+`;
+const NewDot = styled.span`
+  position: absolute; left: -12px; top: 50%; width: 6px; height: 6px; margin-top: -3px;
+  border-radius: 50%; background: ${T.accent};
+`;
+const CloseBtn = styled.button`
+  position: absolute; top: 12px; right: 12px; z-index: 1;
+  width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.92); color: ${T.ink};
+  box-shadow: inset 0 0 0 1px ${T.line};
+  &:hover { background: ${T.raised}; }
+`;
+const BigPhoto = styled.img`
+  display: block; width: 100%; max-height: 360px; object-fit: contain;
+  border-radius: 12px; background: ${T.raised};
+`;
+const Thumbs = styled.div`display: flex; gap: 8px; margin-top: 8px; overflow-x: auto;`;
 const ThumbBtn = styled.button`
-  flex: 0 0 auto; width: 56px; height: 56px; padding: 0; border-radius: 8px; overflow: hidden; cursor: pointer;
-  border: 2px solid ${(p) => (p.$on ? "var(--nb-blue)" : "transparent")};
+  flex: none; width: 56px; height: 56px; padding: 0; border-radius: 8px; overflow: hidden; cursor: pointer; background: ${T.raised};
+  border: 1.5px solid ${(p) => (p.$on ? T.accent : "transparent")};
   img { width: 100%; height: 100%; object-fit: cover; display: block; }
 `;
-const SheetH = styled.h4`margin: 14px 0 4px; font-size: 0.9rem;`;
-const Pre = styled.p`white-space: pre-wrap; margin: 0; font-size: ${(p) => (p.$small ? "0.82rem" : "0.9rem")}; color: ${(p) => (p.$small ? "var(--nb-text-secondary)" : "var(--nb-ink)")};`;
-const HistImg = styled.img`width: 32px; height: 32px; object-fit: cover; border-radius: 6px; vertical-align: middle; margin-right: 6px;`;
-const Muted = styled.span`color: var(--nb-text-secondary); font-size: 0.85rem; display: block;`;
+const SheetTitle = styled.h3`margin: 16px 0 4px; font-size: 18px; line-height: 24px; font-weight: 500;`;
+const SubH = styled.h4`display: block; margin: 16px 0 4px; font-size: 13px; line-height: 20px; font-weight: 500; color: ${T.text2};`;
+const Para = styled.p`
+  margin: 0; white-space: ${(p) => (p.$pre ? "pre-wrap" : "normal")};
+  color: ${(p) => (p.$muted ? T.muted : T.ink)}; font-size: ${(p) => (p.$muted ? 13 : 14)}px;
+`;
+const RedeemBox = styled.div`margin-top: 20px; display: flex; flex-direction: column; gap: 8px; ${SubH} { margin: 0; }`;
+const NoteInput = styled.textarea`
+  padding: 8px 12px; border-radius: 8px; border: 1px solid ${T.lineStrong}; font: inherit; font-size: 14px; resize: vertical; color: ${T.ink};
+  &:focus { outline: 2px solid ${T.accent}; outline-offset: 0; border-color: transparent; }
+`;
+const ErrorText = styled.div`color: ${T.neg}; font-size: 13px;`;
+const Result = styled.div`
+  margin-top: 20px; padding: 12px; border-radius: 8px; background: ${T.raised};
+  display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: center;
+  svg { color: ${T.pos}; }
+`;
 
 export default StaffRewards;
