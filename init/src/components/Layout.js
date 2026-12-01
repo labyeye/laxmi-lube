@@ -101,6 +101,18 @@ const Layout = ({ children }) => {
             <Link to="/admin" />
           </NavItem>
 
+          {/* ── STAFF REWARDS (kept near the top so it is always visible) ── */}
+          <NavItem
+            $active={location.pathname === "/admin/rewards"}
+            onClick={closeSidebar}
+          >
+            <CategoryIcon>
+              <FaTrophy />
+            </CategoryIcon>
+            <span>Staff Rewards</span>
+            <Link to="/admin/rewards" />
+          </NavItem>
+
           {/* ── SALES ─────────────────────────────────────── */}
           <SectionLabel>Sales</SectionLabel>
 
@@ -229,17 +241,6 @@ $active={location.pathname === "/admin/tally-reports"}
             </CategoryIcon>{" "}
             <span>Tally Reports</span>
             <Link to="/admin/tally-reports" />
-          </NavItem>
-
-          <NavItem
-            $active={location.pathname === "/admin/rewards"}
-            onClick={closeSidebar}
-          >
-            <CategoryIcon>
-              <FaTrophy />
-            </CategoryIcon>
-            <span>Staff Rewards</span>
-            <Link to="/admin/rewards" />
           </NavItem>
 
           {/* ── ADMINISTRATION ────────────────────────────── */}
