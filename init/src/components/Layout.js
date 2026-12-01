@@ -17,6 +17,7 @@ import {
   FaExchangeAlt,
   FaWrench,
   FaArrowAltCircleRight,
+  FaTrophy,
 } from "react-icons/fa";
 import logo from "../image/logo.png";
 const Layout = ({ children }) => {
@@ -228,6 +229,17 @@ $active={location.pathname === "/admin/tally-reports"}
             </CategoryIcon>{" "}
             <span>Tally Reports</span>
             <Link to="/admin/tally-reports" />
+          </NavItem>
+
+          <NavItem
+            $active={location.pathname === "/admin/rewards"}
+            onClick={closeSidebar}
+          >
+            <CategoryIcon>
+              <FaTrophy />
+            </CategoryIcon>
+            <span>Staff Rewards</span>
+            <Link to="/admin/rewards" />
           </NavItem>
 
           {/* ── ADMINISTRATION ────────────────────────────── */}

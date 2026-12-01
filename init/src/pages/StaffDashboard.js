@@ -15,6 +15,7 @@ import {
   FaCalendarDay,
   FaHistory,
   FaCheckDouble,
+  FaTrophy,
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -184,6 +185,13 @@ const StaffDashboard = () => {
               <FaMoneyCheckAlt />
             </NavIcon>
             {<NavText>Collection History</NavText>}
+          </NavItem>
+
+          <NavItem onClick={() => navigate("/staff/rewards")}>
+            <NavIcon>
+              <FaTrophy />
+            </NavIcon>
+            {<NavText>My Rewards</NavText>}
           </NavItem>
 
           {canVerifyCollections && (

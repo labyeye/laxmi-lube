@@ -30,6 +30,12 @@ const salarySchema = new mongoose.Schema({
     default: 0,
     min: 0,
   },
+  // Approved cash rewards (gamification) paid with this salary.
+  rewardBonus: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
   netSalaryPayable: {
     type: Number,
     required: true,
@@ -71,7 +77,8 @@ salarySchema.index(
 
 // Calculate net salary before saving
 salarySchema.pre("save", function (next) {
-  this.netSalaryPayable = this.basicSalary - this.advanceDeducted;
+  this.netSalaryPayable =
+    this.basicSalary - this.advanceDeducted + (this.rewardBonus || 0);
   next();
 });
 

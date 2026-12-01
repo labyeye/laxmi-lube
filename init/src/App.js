@@ -36,6 +36,8 @@ import TallyReportPage from "./pages/TallyReportPage";
 import ReconciliationPage from "./pages/ReconciliationPage";
 import WhatsAppLogsPage from "./pages/WhatsAppLogsPage";
 import CashAndSalePage from "./pages/CashAndSalePage";
+import GamificationAdmin from "./pages/GamificationAdmin";
+import StaffRewards from "./pages/StaffRewards";
 
 // Helper: parse user/token from localStorage safely
 const getStoredAuth = () => {
@@ -110,6 +112,24 @@ const App = () => {
               ) : (
                 <Navigate to="/login" />
               )
+            }
+          />
+
+          {/* Gamification */}
+          <Route
+            path="/admin/rewards"
+            element={
+              user?.role === "admin" ? (
+                <GamificationAdmin />
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
+          <Route
+            path="/staff/rewards"
+            element={
+              user?.role === "staff" ? <StaffRewards /> : <Navigate to="/login" />
             }
           />
 

@@ -29,6 +29,8 @@ const whatsappWebhookRoutes = require("./routes/whatsappWebhookRoutes");
 const reconciliationRoutes = require("./routes/reconciliationRoutes");
 const cashAndSaleRoutes = require("./routes/cashAndSaleRoutes");
 const companyRoutes = require("./routes/companyRoutes");
+const gamificationRoutes = require("./routes/gamificationRoutes");
+const { startScheduler: startGamificationScheduler } = require("./services/gamificationService");
 
 const app = express();
 app.use(cors());
@@ -40,7 +42,10 @@ mongoose
     useNewUrlParser: true,
     useUnifiedTopology: true,
   })
-  .then(() => console.log("MongoDB connected"))
+  .then(() => {
+    console.log("MongoDB connected");
+    startGamificationScheduler();
+  })
   .catch((err) => console.error(err));
 
 app.use("/api/auth", authRoutes);
@@ -63,6 +68,7 @@ app.use("/api/whatsapp/webhook", whatsappWebhookRoutes);
 app.use("/api/reconciliation", reconciliationRoutes);
 app.use("/api/cash-and-sale", cashAndSaleRoutes);
 app.use("/api/companies", companyRoutes);
+app.use("/api/gamification", gamificationRoutes);
 const PORT = 1200;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 // Set the timezone for the entire application

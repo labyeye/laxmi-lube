@@ -3,6 +3,11 @@ const router = express.Router();
 const Salary = require("../models/Salary");
 const Advance = require("../models/Advance");
 const User = require("../models/User");
+const gamification = require("../services/gamificationService");
+const { protect, adminOnly } = require("../middleware/authMiddleware");
+
+// Payroll data: admin only.
+router.use(protect, adminOnly);
 
 // Get all salaries
 router.get("/", async (req, res) => {
@@ -128,6 +133,10 @@ router.post("/", async (req, res) => {
       0,
     );
 
+    // Approved cash rewards waiting to be paid through salary
+    const salaryRewards = await gamification.pendingSalaryRewards(staffId);
+    const rewardBonus = salaryRewards.reduce((sum, r) => sum + r.cashValue, 0);
+
     // Create salary record
     const salary = new Salary({
       staffId,
@@ -136,7 +145,8 @@ router.post("/", async (req, res) => {
       salaryYear,
       basicSalary,
       advanceDeducted,
-      netSalaryPayable: basicSalary - advanceDeducted,
+      rewardBonus,
+      netSalaryPayable: basicSalary - advanceDeducted + rewardBonus,
       paymentMode,
       paymentStatus,
       paidAmount: paidAmount || 0,
@@ -145,6 +155,11 @@ router.post("/", async (req, res) => {
     });
 
     const savedSalary = await salary.save();
+
+    await gamification.linkRewardsToSalary(
+      salaryRewards.map((r) => r._id),
+      savedSalary,
+    );
 
     // If salary is paid, mark advances as adjusted
     if (paymentStatus === "Paid" && advanceDeducted > 0) {
@@ -191,9 +206,14 @@ router.put("/:id", async (req, res) => {
     if (remarks !== undefined) salary.remarks = remarks;
 
     // Recalculate net salary
-    salary.netSalaryPayable = salary.basicSalary - salary.advanceDeducted;
+    salary.netSalaryPayable =
+      salary.basicSalary - salary.advanceDeducted + (salary.rewardBonus || 0);
 
     const updatedSalary = await salary.save();
+
+    if (updatedSalary.paymentStatus === "Paid") {
+      await gamification.markSalaryRewardsPaid(updatedSalary._id);
+    }
 
     // If status changed to Paid, mark advances as adjusted
     if (paymentStatus === "Paid" && salary.advanceDeducted > 0) {
@@ -235,6 +255,8 @@ router.delete("/:id", async (req, res) => {
     }
 
     await Salary.findByIdAndDelete(req.params.id);
+    // Cash rewards that were attached go back to "Approved, awaiting salary"
+    await gamification.unlinkSalaryRewards(salary._id);
     res.json({ message: "Salary record deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });

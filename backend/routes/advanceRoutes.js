@@ -2,6 +2,10 @@ const express = require("express");
 const router = express.Router();
 const Advance = require("../models/Advance");
 const Salary = require("../models/Salary");
+const { protect, adminOnly } = require("../middleware/authMiddleware");
+
+// Payroll data: admin only.
+router.use(protect, adminOnly);
 
 // Get all advances
 router.get("/", async (req, res) => {
