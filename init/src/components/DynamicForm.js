@@ -255,7 +255,7 @@ const Input = styled.input`
     ${(props) => (props.hasError ? "var(--nb-orange)" : "var(--nb-border)")};
   border-radius: 0.375rem;
   font-size: 0.9rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
 `;
 
 const Select = styled.select`
@@ -265,7 +265,7 @@ const Select = styled.select`
     ${(props) => (props.hasError ? "var(--nb-orange)" : "var(--nb-border)")};
   border-radius: 0.375rem;
   font-size: 0.9rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
 `;
 
 const ToggleRow = styled.div`
@@ -294,6 +294,28 @@ const Button = styled.button`
   border-radius: 0.375rem;
   font-weight: 600;
   cursor: pointer;
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ErrorText = styled.span`

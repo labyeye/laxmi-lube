@@ -501,7 +501,7 @@ const OrderList = () => {
                     </ActionButtons>
                   )}
                   {order.billGenerated && (
-                    <BillGenerated>Bill Generated ✓</BillGenerated>
+                    <BillGenerated>Bill generated</BillGenerated>
                   )}
                 </td>
               </tr>
@@ -650,7 +650,7 @@ const ControlsContainer = styled.div`
 const SearchContainer = styled.div`
   display: flex;
   align-items: center;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.375rem;
   padding: 0.5rem 0.75rem;
   width: 300px;
@@ -675,6 +675,28 @@ const ExportButton = styled.button`
   border-radius: 0.375rem;
   font-size: 0.875rem;
   cursor: pointer;
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const CreateButton = styled.button`
@@ -688,6 +710,28 @@ const CreateButton = styled.button`
   border-radius: 0.375rem;
   font-size: 0.875rem;
   cursor: pointer;
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const FiltersContainer = styled.div`
@@ -696,8 +740,15 @@ const FiltersContainer = styled.div`
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding: 1rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.375rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const FilterGroup = styled.div`
@@ -727,7 +778,7 @@ const Input = styled.input`
 
 const ErrorMessage = styled.div`
   padding: 0.75rem 1rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-orange);
   border-radius: 0.375rem;
   margin-bottom: 1rem;
@@ -736,7 +787,7 @@ const ErrorMessage = styled.div`
 
 const SuccessMessage = styled.div`
   padding: 0.75rem 1rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-blue);
   border-radius: 0.375rem;
   margin-bottom: 1rem;
@@ -770,13 +821,13 @@ const OrdersTable = styled.table`
   }
 
   th {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
     font-weight: 600;
     color: var(--nb-ink);
   }
 
   tr:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
@@ -788,7 +839,7 @@ const ItemsList = styled.div`
 
 const Item = styled.div`
   padding: 0.5rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.25rem;
   font-size: 0.75rem;
 
@@ -859,6 +910,14 @@ const ModalOverlay = styled.div`
   align-items: center;
   z-index: 1000;
   padding: 1rem;
+
+  /* pop-up backdrop */
+  background: rgba(20, 30, 50, 0.45);
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const ModalCard = styled.div`
@@ -869,6 +928,16 @@ const ModalCard = styled.div`
   background: var(--nb-white);
   border-radius: 0.5rem;
   box-shadow: var(--nb-shadow-md);
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 900px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const ModalHeader = styled.div`
@@ -903,7 +972,14 @@ const ItemCard = styled.div`
   border-radius: 0.5rem;
   padding: 0.75rem;
   margin-bottom: 0.75rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const FormRow = styled.div`
@@ -927,6 +1003,28 @@ const DeleteItemBtn = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ModalActions = styled.div`
@@ -946,6 +1044,28 @@ const SecondaryButton = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const PrimaryButton = styled.button`
@@ -959,6 +1079,28 @@ const PrimaryButton = styled.button`
   &:disabled {
     opacity: 0.7;
     cursor: not-allowed;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 

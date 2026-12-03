@@ -19,6 +19,7 @@ import Layout from "../components/Layout";
 import amaronLogo from "../image/amaron-logo.jpg";
 import shellLogo from "../image/shell-logo.png";
 import gulfLogo from "../image/gulf-logo.png";
+import { LuTriangleAlert, LuMapPin } from "react-icons/lu";
 
 const BRAND_LOGOS = { Amaron: amaronLogo, Shell: shellLogo, Gulf: gulfLogo };
 const BrandLogo = ({ brand }) => {
@@ -947,14 +948,14 @@ const AdminCollectionHistory = () => {
                         <MatchResultBadge $match={true}>
                           {(viewGroup[0].paymentMode || "").toLowerCase() ===
                           "cash"
-                            ? "✓ Marked as Verified"
-                            : "✓ Digits matched — All Verified"}
+                            ? "Marked as Verified"
+                            : "Digits matched — All Verified"}
                         </MatchResultBadge>
                       )}
                     {forceVerifyQueue.length > 0 && (
                       <ForceConfirmBox>
                         <ForceConfirmText>
-                          ⚠️ {forceVerifyQueue.length} bill
+                          <LuTriangleAlert /> {forceVerifyQueue.length} bill
                           {forceVerifyQueue.length > 1 ? "s" : ""} did not match
                           the digits. Do you still want to verify{" "}
                           {forceVerifyQueue.length > 1 ? "them" : "it"}?
@@ -1032,7 +1033,7 @@ const AdminCollectionHistory = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    📍 View on Google Maps
+                    <LuMapPin /> View on Google Maps
                     {viewGroup[0].location.accuracy && (
                       <span>
                         {" "}
@@ -1519,7 +1520,7 @@ const BrandLogoWrap = styled.span`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 6px;
   padding: 2px 6px;
@@ -1555,7 +1556,7 @@ const Header = styled.header`
     align-items: center;
 
     h1 {
-      font-size: 1.8rem;
+      font-size: 1.5rem;
     }
   }
 `;
@@ -1569,7 +1570,7 @@ const HeaderActions = styled.div`
 const SearchBox = styled.div`
   display: flex;
   align-items: center;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   box-shadow: var(--nb-shadow-md);
@@ -1590,7 +1591,7 @@ const SearchBox = styled.div`
 const DateBox = styled.div`
   display: flex;
   align-items: center;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   box-shadow: var(--nb-shadow-md);
@@ -1620,14 +1621,43 @@ const RefreshBtn = styled.button`
   &:hover {
     opacity: 0.9;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const TableContainer = styled.div`
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: 0.75rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   box-shadow: var(--nb-shadow-md);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const DataTable = styled.table`
@@ -1646,11 +1676,9 @@ const DataTable = styled.table`
   th {
     color: var(--nb-ink);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     font-size: 0.75rem;
     white-space: nowrap;
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   td {
@@ -1663,12 +1691,12 @@ const DataTable = styled.table`
   }
 
   tr:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
 const SubRow = styled.tr`
-  background-color: #f9fafb;
+  background: rgba(255, 255, 255, 0.14);
   font-size: 0.8rem;
 
   td {
@@ -1693,7 +1721,7 @@ const PaymentMode = styled.span`
   border-radius: 12px;
   font-size: 0.75rem;
   font-weight: 600;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: ${(props) =>
     props.mode === "Cash" ||
     props.mode === "upi" ||
@@ -1763,7 +1791,7 @@ const ErrorMessage = styled.div`
   padding: 2rem;
   text-align: center;
   color: var(--nb-orange);
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   border: 1px solid var(--nb-border);
 `;
@@ -1776,7 +1804,7 @@ const EmptyState = styled.div`
   gap: 1rem;
   padding: 3rem;
   text-align: center;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   box-shadow: var(--nb-shadow-md);
   color: var(--nb-ink);
@@ -1791,6 +1819,14 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   padding: 1rem;
+
+  /* pop-up backdrop */
+  background: rgba(20, 30, 50, 0.45);
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const DetailModal = styled.div`
@@ -1801,6 +1837,16 @@ const DetailModal = styled.div`
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const ModalHeader = styled.div`
@@ -1846,7 +1892,7 @@ const DetailRow = styled.div`
 const DetailLabel = styled.span`
   font-size: 0.8rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--nb-text-secondary);
   min-width: 120px;
   text-transform: capitalize;
 `;
@@ -1864,6 +1910,13 @@ const BillsSection = styled.div`
   border-top: 1px solid var(--nb-border);
   padding-top: 1rem;
   margin-bottom: 1rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const BillVerifyRow = styled.div`
@@ -1884,7 +1937,7 @@ const BillVerifyTopLine = styled.div`
     font-size: 0.875rem;
     color: var(--nb-ink);
     span {
-      color: #6b7280;
+      color: var(--nb-text-secondary);
     }
   }
 
@@ -1898,18 +1951,16 @@ const BillVerifyTopLine = styled.div`
 const DigitVerifyBox = styled.div`
   margin-top: 12px;
   padding: 14px 16px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--nb-border);
   border-radius: 10px;
 `;
 
 const DigitVerifyLabel = styled.div`
   font-size: 0.78rem;
-  font-weight: 700;
-  color: #475569;
+  font-weight: 600;
+  color: var(--nb-text-secondary);
   margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
 `;
 
 const DigitVerifyRow = styled.div`
@@ -1922,16 +1973,15 @@ const DigitInput = styled.input`
   width: 120px;
   padding: 8px 12px;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 4px;
-  border: 2px solid #cbd5e1;
+  border: 2px solid var(--nb-border);
   border-radius: 8px;
   outline: none;
   text-align: center;
-  text-transform: uppercase;
   transition: border-color 0.15s;
   &:focus {
-    border-color: #3b82f6;
+    border-color: var(--nb-blue);
   }
 `;
 
@@ -1940,20 +1990,42 @@ const VerifyAllBtn = styled.button`
   align-items: center;
   gap: 6px;
   padding: 8px 20px;
-  background: #1e293b;
+  background: var(--nb-ink);
   color: #fff;
   border: none;
   border-radius: 8px;
   font-size: 0.88rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.15s;
   &:hover:not(:disabled) {
-    background: #334155;
+    background: var(--nb-text-secondary);
   }
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -1962,7 +2034,7 @@ const MatchResultBadge = styled.div`
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 600;
   background: ${(p) => (p.$match ? "#dcfce7" : "#fee2e2")};
   color: ${(p) => (p.$match ? "#15803d" : "#991b1b")};
   border-left: 4px solid ${(p) => (p.$match ? "#22c55e" : "#ef4444")};
@@ -1987,7 +2059,7 @@ const RemarksInput = styled.textarea`
 
 const SavedRemark = styled.div`
   font-size: 0.78rem;
-  color: #6b7280;
+  color: var(--nb-text-secondary);
   font-style: italic;
 `;
 
@@ -1997,7 +2069,7 @@ const FilterSelect = styled.select`
   padding: 3px 6px;
   font-size: 0.72rem;
   color: var(--nb-ink);
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
   outline: none;
   width: 100%;
@@ -2050,7 +2122,7 @@ const ZoomHint = styled.div`
 
 const NoSS = styled.p`
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: var(--nb-text-secondary);
   text-align: center;
   padding: 1rem 0;
   border-top: 1px solid var(--nb-border);
@@ -2066,6 +2138,13 @@ const ZoomOverlay = styled.div`
   justify-content: center;
   padding: 2rem;
   cursor: zoom-out;
+
+  /* pop-up backdrop */
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const ZoomedImage = styled.img`
@@ -2111,6 +2190,28 @@ const ClearFiltersBtn = styled.button`
   &:hover {
     background: var(--nb-muted);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const DownloadPdfBtn = styled.button`
@@ -2129,6 +2230,28 @@ const DownloadPdfBtn = styled.button`
 
   &:hover {
     background: var(--nb-muted);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -2154,7 +2277,7 @@ const LocationLink = styled.a`
   text-decoration: none;
   span {
     font-weight: 400;
-    color: #6b7280;
+    color: var(--nb-text-secondary);
     font-size: 0.78rem;
   }
   &:hover {
@@ -2164,7 +2287,7 @@ const LocationLink = styled.a`
 
 const LocationCoords = styled.div`
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: var(--nb-text-secondary);
   font-family: monospace;
 `;
 
@@ -2196,7 +2319,7 @@ const ForceYesBtn = styled.button`
   border: none;
   border-radius: 7px;
   font-size: 0.83rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.15s;
   &:hover:not(:disabled) {
@@ -2206,20 +2329,64 @@ const ForceYesBtn = styled.button`
     opacity: 0.55;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ForceNoBtn = styled.button`
   padding: 7px 16px;
   background: transparent;
-  color: #6b7280;
-  border: 1px solid #d1d5db;
+  color: var(--nb-text-secondary);
+  border: 1px solid var(--nb-border);
   border-radius: 7px;
   font-size: 0.83rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s;
   &:hover {
-    background: #f3f4f6;
+    background: var(--nb-muted);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -2232,6 +2399,13 @@ const EditOverlay = styled.div`
   justify-content: center;
   z-index: 1100;
   padding: 1rem;
+
+  /* pop-up backdrop */
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const EditModal = styled.div`
@@ -2243,6 +2417,16 @@ const EditModal = styled.div`
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const EditModalHeader = styled.div`
@@ -2250,12 +2434,12 @@ const EditModalHeader = styled.div`
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--nb-border);
   h3 {
     margin: 0;
     font-size: 1rem;
     font-weight: 600;
-    color: #111827;
+    color: var(--nb-ink);
   }
 `;
 
@@ -2272,7 +2456,7 @@ const EditModalFooter = styled.div`
   justify-content: flex-end;
   gap: 0.75rem;
   padding: 1rem 1.25rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--nb-border);
 `;
 
 const EditFieldRow = styled.div`
@@ -2284,44 +2468,44 @@ const EditFieldRow = styled.div`
 const EditLabel = styled.label`
   font-size: 0.8rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--nb-text-secondary);
 `;
 
 const EditInput = styled.input`
   padding: 0.5rem 0.75rem;
-  border: 1.5px solid #d1d5db;
+  border: 1.5px solid var(--nb-border);
   border-radius: 7px;
   font-size: 0.9rem;
-  color: #111827;
+  color: var(--nb-ink);
   outline: none;
   &:focus {
-    border-color: #2563eb;
+    border-color: var(--nb-blue);
   }
 `;
 
 const EditSelect = styled.select`
   padding: 0.5rem 0.75rem;
-  border: 1.5px solid #d1d5db;
+  border: 1.5px solid var(--nb-border);
   border-radius: 7px;
   font-size: 0.9rem;
-  color: #111827;
+  color: var(--nb-ink);
   outline: none;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.14);
   &:focus {
-    border-color: #2563eb;
+    border-color: var(--nb-blue);
   }
 `;
 
 const EditTextarea = styled.textarea`
   padding: 0.5rem 0.75rem;
-  border: 1.5px solid #d1d5db;
+  border: 1.5px solid var(--nb-border);
   border-radius: 7px;
   font-size: 0.9rem;
-  color: #111827;
+  color: var(--nb-ink);
   resize: vertical;
   outline: none;
   &:focus {
-    border-color: #2563eb;
+    border-color: var(--nb-blue);
   }
 `;
 
@@ -2334,7 +2518,7 @@ const EditErrorMsg = styled.div`
 `;
 
 const EditSaveBtn = styled.button`
-  background: #2563eb;
+  background: var(--nb-blue);
   color: #fff;
   border: none;
   border-radius: 7px;
@@ -2347,13 +2531,35 @@ const EditSaveBtn = styled.button`
     cursor: not-allowed;
   }
   &:hover:not(:disabled) {
-    background: #1d4ed8;
+    background: var(--nb-blue-medium);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
 const EditCancelBtn = styled.button`
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--nb-muted);
+  color: var(--nb-text-secondary);
   border: none;
   border-radius: 7px;
   padding: 0.55rem 1.25rem;
@@ -2361,7 +2567,29 @@ const EditCancelBtn = styled.button`
   font-weight: 600;
   cursor: pointer;
   &:hover {
-    background: #e5e7eb;
+    background: var(--nb-border);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -2370,23 +2598,21 @@ const EditGroupSection = styled.div`
   flex-direction: column;
   gap: 0.75rem;
   padding: 0.85rem;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--nb-border);
   border-radius: 8px;
 `;
 
 const EditGroupSectionTitle = styled.div`
   font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #6b7280;
+  font-weight: 600;
+  color: var(--nb-text-secondary);
 `;
 
 const EditBtn = styled.button`
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
+  background: var(--nb-muted);
+  color: var(--nb-blue);
+  border: 1px solid var(--nb-border);
   border-radius: 6px;
   padding: 5px 8px;
   cursor: pointer;
@@ -2394,7 +2620,29 @@ const EditBtn = styled.button`
   align-items: center;
   font-size: 0.8rem;
   &:hover {
-    background: #dbeafe;
+    background: var(--nb-muted);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 

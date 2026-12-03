@@ -273,12 +273,12 @@ const SignupContainer = styled.div`
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   padding: 20px;
 `;
 
 const SignupWrapper = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 15px;
   box-shadow: var(--nb-shadow-md);
   overflow: hidden;
@@ -348,7 +348,7 @@ const SelectField = styled.select`
   border-radius: 8px;
   font-size: 1rem;
   transition: all 0.3s ease;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
 
   &:focus {
     border-color: var(--nb-blue);
@@ -415,6 +415,28 @@ const SubmitButton = styled.button`
     cursor: not-allowed;
     transform: none;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ErrorMessage = styled.p`
@@ -422,7 +444,7 @@ const ErrorMessage = styled.p`
   text-align: center;
   margin-top: 1rem;
   font-size: 0.9rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   padding: 0.75rem;
   border-radius: 8px;
   border: 1px solid var(--nb-border);
@@ -433,7 +455,7 @@ const SuccessMessage = styled.p`
   text-align: center;
   margin-top: 1rem;
   font-size: 0.9rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   padding: 0.75rem;
   border-radius: 8px;
   border: 1px solid var(--nb-border);

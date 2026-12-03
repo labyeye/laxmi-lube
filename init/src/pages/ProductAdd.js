@@ -249,15 +249,22 @@ const PageHeader = styled.h1`
 `;
 
 const FormContainer = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   padding: 1.25rem;
   border-radius: 0.5rem;
   box-shadow: var(--nb-shadow-md);
   margin-bottom: 1.5rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const UploadForm = styled.form`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   padding: 1.25rem;
   border-radius: 0.5rem;
   box-shadow: var(--nb-shadow-md);
@@ -292,6 +299,28 @@ const Button = styled.button`
   cursor: pointer;
   width: 100%;
   max-width: 200px;
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const FileUploadContainer = styled.div`
@@ -304,7 +333,7 @@ const FileUploadContainer = styled.div`
 const FileInputLabel = styled.label`
   display: inline-block;
   padding: 0.625rem 1rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   border: 1px solid var(--nb-border);
   border-radius: 0.375rem;
@@ -330,7 +359,7 @@ const NoteText = styled.p`
 
 const SuccessMessage = styled.div`
   padding: 0.75rem 1rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-blue);
   border-radius: 0.375rem;
   margin-bottom: 1rem;
@@ -339,7 +368,7 @@ const SuccessMessage = styled.div`
 
 const ErrorMessage = styled.div`
   padding: 0.75rem 1rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-orange);
   border-radius: 0.375rem;
   margin-bottom: 1rem;

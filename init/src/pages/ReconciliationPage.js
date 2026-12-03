@@ -240,7 +240,7 @@ const Title = styled.div`
   }
   @media (min-width: 768px) {
     h1 {
-      font-size: 1.8rem;
+      font-size: 1.5rem;
     }
   }
 `;
@@ -257,7 +257,7 @@ const UploadForm = styled.form`
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   padding: 1rem;
   border-radius: 0.5rem;
   box-shadow: var(--nb-shadow-md);
@@ -299,6 +299,28 @@ const PrimaryButton = styled.button`
     opacity: 0.6;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const Message = styled.div`
@@ -307,7 +329,7 @@ const Message = styled.div`
   border-radius: 0.375rem;
   font-weight: 500;
   font-size: 0.875rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-orange);
   border-left: 4px solid var(--nb-orange);
 `;
@@ -324,7 +346,7 @@ const SummaryRow = styled.div`
 `;
 
 const SummaryCard = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.5rem;
   box-shadow: var(--nb-shadow-md);
   padding: 1rem;
@@ -339,10 +361,17 @@ const SummaryCard = styled.div`
   span {
     display: block;
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   font-size: 0.8rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const FilterRow = styled.div`
@@ -359,7 +388,7 @@ const FilterRow = styled.div`
 const SearchBox = styled.div`
   display: flex;
   align-items: center;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   box-shadow: var(--nb-shadow-md);
@@ -380,10 +409,17 @@ const SearchBox = styled.div`
 `;
 
 const TableContainer = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.5rem;
   box-shadow: var(--nb-shadow-md);
   overflow-x: auto;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const ResultsTable = styled.table`
@@ -393,7 +429,7 @@ const ResultsTable = styled.table`
   min-width: 700px;
 
   th {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
     color: var(--nb-ink);
     font-weight: 600;
     text-align: left;
@@ -410,7 +446,7 @@ const ResultsTable = styled.table`
   }
 
   tr:hover td {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
@@ -422,7 +458,7 @@ const StatusBadge = styled.span`
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: ${(p) =>
     p.status === "match"
       ? "var(--nb-blue)"

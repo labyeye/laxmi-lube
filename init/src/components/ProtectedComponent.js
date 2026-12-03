@@ -1,6 +1,7 @@
 import React from "react";
 import { usePermissions } from "../hooks/usePermissions";
 import styled from "styled-components";
+import { LuLock } from "react-icons/lu";
 
 /**
  * Component wrapper that conditionally renders children based on user permissions
@@ -127,7 +128,7 @@ export const withPermission = (
 // Default access denied component
 const AccessDenied = () => (
   <AccessDeniedContainer>
-    <AccessDeniedIcon>🔒</AccessDeniedIcon>
+    <AccessDeniedIcon><LuLock /></AccessDeniedIcon>
     <AccessDeniedTitle>Access Denied</AccessDeniedTitle>
     <AccessDeniedText>
       You don't have permission to access this feature. Please contact your

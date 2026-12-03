@@ -1,3 +1,4 @@
+import ActionMenu from "../components/ActionMenu";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import styled from "styled-components";
@@ -18,6 +19,7 @@ import shellLogo from "../image/shell-logo.png";
 import gulfLogo from "../image/gulf-logo.png";
 import DynamicForm from "../components/DynamicForm";
 import { createRecord, hydrateModuleDefinition } from "../utils/dynamicApi";
+import CountUp from "../components/CountUp";
 
 const BillsPage = () => {
   const [bills, setBills] = useState([]);
@@ -567,12 +569,12 @@ const BillsPage = () => {
             <h1>Bills Management</h1>
           </Title>
           <HeaderActions>
-            <AddBillButton onClick={openAddModal}>
-              <FaPlus /> Add Bill
-            </AddBillButton>
-            <AddBillButton onClick={exportExcel}>
-              <FaDownload /> Export Excel
-            </AddBillButton>
+            <ActionMenu
+              items={[
+                { label: "Add bill", icon: <FaPlus />, onClick: openAddModal },
+                { label: "Export Excel", icon: <FaDownload />, onClick: exportExcel },
+              ]}
+            />
             <RetailerSelect
               value={brandFilter}
               onChange={(e) => {
@@ -621,32 +623,32 @@ const BillsPage = () => {
         {error && <Message type="error">{error}</Message>}
 
         <StatsRow>
-          <StatCard color="#eff6ff" border="#bfdbfe">
-            <StatValue>{stats.totalBills}</StatValue>
+          <StatCard>
+            <StatValue><CountUp>{stats.totalBills}</CountUp></StatValue>
             <StatLabel>Total Bills</StatLabel>
           </StatCard>
-          <StatCard color="#f0fdf4" border="#bbf7d0">
-            <StatValue>{formatCurrency(stats.totalAmount)}</StatValue>
+          <StatCard>
+            <StatValue><CountUp>{formatCurrency(stats.totalAmount)}</CountUp></StatValue>
             <StatLabel>Total Bill Amount</StatLabel>
           </StatCard>
-          <StatCard color="#ecfdf5" border="#6ee7b7">
-            <StatValue>{formatCurrency(totalCollected)}</StatValue>
+          <StatCard>
+            <StatValue><CountUp>{formatCurrency(totalCollected)}</CountUp></StatValue>
             <StatLabel>Total Collected (All Time)</StatLabel>
           </StatCard>
-          <StatCard color="#fef9c3" border="#fde047">
-            <StatValue>{formatCurrency(stats.totalDue)}</StatValue>
+          <StatCard>
+            <StatValue><CountUp>{formatCurrency(stats.totalDue)}</CountUp></StatValue>
             <StatLabel>Total Remaining Due</StatLabel>
           </StatCard>
-          <StatCard color="#f0fdf4" border="#86efac">
-            <StatValue>{stats.fullyPaid}</StatValue>
+          <StatCard>
+            <StatValue><CountUp>{stats.fullyPaid}</CountUp></StatValue>
             <StatLabel>Fully Paid Bills</StatLabel>
           </StatCard>
-          <StatCard color="#fff7ed" border="#fdba74">
-            <StatValue>{stats.partial}</StatValue>
+          <StatCard>
+            <StatValue><CountUp>{stats.partial}</CountUp></StatValue>
             <StatLabel>Partially Collected</StatLabel>
           </StatCard>
-          <StatCard color="#fef2f2" border="#fca5a5">
-            <StatValue>{stats.unpaid}</StatValue>
+          <StatCard>
+            <StatValue><CountUp>{stats.unpaid}</CountUp></StatValue>
             <StatLabel>Unpaid Bills</StatLabel>
           </StatCard>
         </StatsRow>
@@ -883,7 +885,7 @@ const BillsPage = () => {
                         <ImportSummary>
                           {importResult.imported > 0 && (
                             <span className="ok">
-                              ✓ {importResult.imported} imported
+                              {importResult.imported} imported
                             </span>
                           )}
                           {importResult.existing > 0 && (
@@ -893,7 +895,7 @@ const BillsPage = () => {
                           )}
                           {importResult.errors > 0 && (
                             <span className="err">
-                              ✕ {importResult.errors} rows had errors
+                              {importResult.errors} rows had errors
                             </span>
                           )}
                         </ImportSummary>
@@ -1051,6 +1053,8 @@ const PageContainer = styled.div`
 `;
 
 const Header = styled.div`
+  position: relative;
+  z-index: 20;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -1078,19 +1082,6 @@ const HeaderActions = styled.div`
   }
 `;
 
-const AddBillButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  border: none;
-  border-radius: 0.375rem;
-  padding: 0.6rem 0.9rem;
-  background: var(--nb-blue);
-  color: var(--nb-white);
-  font-weight: 600;
-  cursor: pointer;
-`;
-
 const Title = styled.div`
   display: flex;
   align-items: center;
@@ -1108,7 +1099,7 @@ const Title = styled.div`
 
   @media (min-width: 768px) {
     h1 {
-      font-size: 1.8rem;
+      font-size: 1.5rem;
     }
   }
 `;
@@ -1117,7 +1108,7 @@ const RetailerSelect = styled.select`
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--nb-border);
   border-radius: 8px;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   font-size: 0.9rem;
   color: var(--nb-ink);
   box-shadow: var(--nb-shadow-md);
@@ -1142,12 +1133,34 @@ const BulkDeleteButton = styled.button`
   &:hover {
     background-color: #991b1b;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const SearchBox = styled.div`
   display: flex;
   align-items: center;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   box-shadow: var(--nb-shadow-md);
@@ -1221,10 +1234,17 @@ const Spinner = styled.div`
 `;
 
 const TableContainer = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.5rem;
   box-shadow: var(--nb-shadow-md);
   overflow-x: auto;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const BillsTable = styled.table`
@@ -1234,7 +1254,7 @@ const BillsTable = styled.table`
   min-width: 600px;
 
   th {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
     color: var(--nb-ink);
     font-weight: 600;
     text-align: left;
@@ -1251,7 +1271,7 @@ const BillsTable = styled.table`
   }
 
   tr:hover td {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   @media (min-width: 768px) {
@@ -1264,7 +1284,7 @@ const BillsTable = styled.table`
 `;
 
 const FilterTh = styled.th`
-  background-color: var(--nb-white) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
   padding: 0.4rem 0.5rem !important;
   border-bottom: 1px solid var(--nb-border) !important;
 `;
@@ -1301,7 +1321,7 @@ const BrandLogoWrap = styled.span`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 6px;
   padding: 2px 6px;
@@ -1319,9 +1339,9 @@ const BrandOther = styled.span`
   padding: 2px 9px;
   border-radius: 9999px;
   font-size: 0.72rem;
-  font-weight: 700;
-  background: #f3f4f6;
-  color: #6b7280;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--nb-text-secondary);
 `;
 
 const StatusBadge = styled.span`
@@ -1377,6 +1397,28 @@ const AssignButton = styled.button`
     padding: 0.5rem;
     font-size: 1rem;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const EditButton = styled.button`
@@ -1396,6 +1438,28 @@ const EditButton = styled.button`
   @media (min-width: 768px) {
     padding: 0.5rem;
     font-size: 1rem;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -1417,6 +1481,28 @@ const DeleteButton = styled.button`
     padding: 0.5rem;
     font-size: 1rem;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ModalOverlay = styled.div`
@@ -1431,6 +1517,14 @@ const ModalOverlay = styled.div`
   align-items: center;
   z-index: 1000;
   padding: 1rem;
+
+  /* pop-up backdrop */
+  background: rgba(20, 30, 50, 0.45);
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const ModalContent = styled.div`
@@ -1441,6 +1535,16 @@ const ModalContent = styled.div`
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: var(--nb-shadow-md);
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 800px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const ModalHeader = styled.div`
@@ -1481,6 +1585,7 @@ const CloseButton = styled.button`
     font-size: 1.5rem;
     padding: 0.5rem;
   }
+  color: var(--nb-ink);
 `;
 
 const Form = styled.form`
@@ -1517,7 +1622,7 @@ const ImportSummary = styled.div`
   gap: 0.75rem;
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.5rem;
   font-size: 0.85rem;
   font-weight: 600;
@@ -1631,6 +1736,28 @@ const PrimaryButton = styled.button`
     font-size: 1rem;
     flex: 1;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const SecondaryButton = styled.button`
@@ -1653,38 +1780,66 @@ const SecondaryButton = styled.button`
     font-size: 1rem;
     flex: 1;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const StatsRow = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 0.75rem;
   margin-bottom: 1.25rem;
 `;
 
 const StatCard = styled.div`
-  background: ${(p) => p.color || "#f9fafb"};
-  border: 1.5px solid ${(p) => p.border || "#e5e7eb"};
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--nb-border);
   border-radius: 10px;
   padding: 0.85rem 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const StatValue = styled.div`
   font-size: 1.1rem;
-  font-weight: 700;
-  color: #111827;
-  word-break: break-word;
+  font-weight: 600;
+  color: var(--nb-ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 `;
 
 const StatLabel = styled.div`
   font-size: 0.72rem;
-  color: #6b7280;
+  color: var(--nb-text-secondary);
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 `;
 
 export default BillsPage;

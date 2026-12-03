@@ -399,7 +399,7 @@ const PageHeader = styled.h1`
 `;
 
 const ModuleList = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 0.5rem;
   padding: 1rem;
@@ -422,11 +422,18 @@ const ModuleButton = styled.button`
 `;
 
 const ModulePanel = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 0.5rem;
   padding: 1rem;
   box-shadow: var(--nb-shadow-md);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SectionTitle = styled.h2`
@@ -449,7 +456,7 @@ const FieldTable = styled.table`
   }
 
   th {
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
@@ -464,12 +471,34 @@ const SmallButton = styled.button`
   background: var(--nb-white);
   cursor: pointer;
   border-radius: 0.25rem;
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ErrorMessage = styled.div`
   margin-top: 1rem;
   padding: 0.75rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-orange);
   border-radius: 0.4rem;
 `;
@@ -477,7 +506,7 @@ const ErrorMessage = styled.div`
 const SuccessMessage = styled.div`
   margin-top: 1rem;
   padding: 0.75rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-blue);
   border-radius: 0.4rem;
 `;

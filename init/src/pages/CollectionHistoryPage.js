@@ -2,21 +2,9 @@ import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { fmtDate } from "../utils/dateFormat";
 import styled, { keyframes } from "styled-components";
-import {
-  FaMoneyBillWave,
-  FaHome,
-  FaMoneyCheckAlt,
-  FaSignOutAlt,
-  FaUserCircle,
-  FaChevronDown,
-  FaChevronRight,
-  FaSearch,
-  FaCalendarAlt,
-  FaEye,
-  FaSearchPlus,
-} from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { FaMoneyBillWave, FaChevronDown, FaChevronRight, FaSearch, FaCalendarAlt, FaEye, FaSearchPlus } from "react-icons/fa";
+
+import { AppShell, AppSidebar } from "../components/Layout";
 
 const spin = keyframes`
   0% { transform: rotate(0deg); }
@@ -26,8 +14,8 @@ const CollectionsHistory = () => {
   const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [sidebarCollapsed] = useState(false);
-  const [activeSubmenu, setActiveSubmenu] = useState(null);
+  
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [dateFilter] = useState("");
   const [sendingWa, setSendingWa] = useState(null);
@@ -35,8 +23,8 @@ const CollectionsHistory = () => {
   const [viewCollection, setViewCollection] = useState(null); // array of collections shown in modal
   const [zoomImage, setZoomImage] = useState(null);
   const [expandedGroups, setExpandedGroups] = useState({});
-  const navigate = useNavigate();
-  const [staffInfo, setStaffInfo] = useState({
+  
+  const [, setStaffInfo] = useState({
     name: "Loading...",
     role: "Collections",
   });
@@ -99,13 +87,7 @@ const CollectionsHistory = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const toggleSubmenu = (menu) => {
-    if (activeSubmenu === menu) {
-      setActiveSubmenu(null);
-    } else {
-      setActiveSubmenu(menu);
-    }
-  };
+  
 
   const formatDate = fmtDate;
 
@@ -117,11 +99,7 @@ const CollectionsHistory = () => {
     }).format(amount);
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
-  };
+  
 
   const handleResendWhatsApp = async (collectionId) => {
     setSendingWa(collectionId);
@@ -239,84 +217,8 @@ const CollectionsHistory = () => {
   }
 
   return (
-    <DashboardLayout>
-      {/* Sidebar - Same as BillAssignedToday */}
-      <Sidebar collapsed={sidebarCollapsed}>
-        <SidebarHeader>
-          <Logo>BillTrack</Logo>
-        </SidebarHeader>
-        <UserProfile>
-          <UserAvatar>
-            <FaUserCircle size={sidebarCollapsed ? 24 : 32} />
-          </UserAvatar>
-          {!sidebarCollapsed && (
-            <UserInfo>
-              <UserName>{staffInfo.name}</UserName>
-              <UserRole>DSR</UserRole>
-            </UserInfo>
-          )}
-        </UserProfile>
-        <NavMenu>
-          <NavItem onClick={() => navigate("/staff")}>
-            <NavIcon>
-              <FaHome />
-            </NavIcon>
-            {!sidebarCollapsed && <NavText>Dashboard</NavText>}
-          </NavItem>
-          <NavItem onClick={() => navigate("/staff/order-create")}>
-            <NavIcon>
-              <FaMoneyBillWave />
-            </NavIcon>
-            {!sidebarCollapsed && <NavText>Order Create</NavText>}
-          </NavItem>
-
-          <NavItemWithSubmenu>
-            <NavItemMain onClick={() => toggleSubmenu("collections")}>
-              <NavIcon>
-                <FaMoneyCheckAlt />
-              </NavIcon>
-              {!sidebarCollapsed && (
-                <>
-                  <NavText>Collections</NavText>
-                  <NavArrow>
-                    {activeSubmenu === "collections" ? (
-                      <FaChevronDown />
-                    ) : (
-                      <FaChevronRight />
-                    )}
-                  </NavArrow>
-                </>
-              )}
-            </NavItemMain>
-
-            {!sidebarCollapsed && activeSubmenu === "collections" && (
-              <Submenu>
-                <Link
-                  to="/staff/bill-assigned-today"
-                  style={{ textDecoration: "none" }}
-                >
-                  <SubmenuItem>
-                    <NavText>Assigned Today</NavText>
-                  </SubmenuItem>
-                </Link>
-                <SubmenuItem
-                  active
-                  onClick={() => navigate("/staff/collections-history")}
-                >
-                  <NavText>History</NavText>
-                  <NavCheckmark>☑</NavCheckmark>
-                </SubmenuItem>
-              </Submenu>
-            )}
-          </NavItemWithSubmenu>
-        </NavMenu>
-        <LogoutButton onClick={handleLogout}>
-          <NavIcon>
-            <FaSignOutAlt />
-          </NavIcon>
-          {!sidebarCollapsed && <NavText>Logout</NavText>}
-        </LogoutButton>
-      </Sidebar>
+    <AppShell>
+      <AppSidebar />
       <MainContent>
         <TopBar>
           <PageTitle>Collections History</PageTitle>
@@ -602,44 +504,17 @@ const CollectionsHistory = () => {
           />
         </ZoomOverlay>
       )}
-    </DashboardLayout>
+    </AppShell>
   );
 };
 // Responsive Styles
-const DashboardLayout = styled.div`
-  display: flex;
-  min-height: 100vh;
-  background-color: var(--nb-muted);
-  flex-direction: column;
-
-  @media (min-width: 768px) {
-    flex-direction: row;
-  }
-`;
-
-const Sidebar = styled.div`
-  width: 100%;
-  background-color: var(--nb-white);
-  box-shadow: var(--nb-shadow-md);
-  transition: all 0.3s ease;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  z-index: 10;
-
-  @media (min-width: 768px) {
-    width: ${(props) => (props.collapsed ? "80px" : "250px")};
-    height: 100vh;
-    position: sticky;
-    top: 0;
-  }
-`;
 
 const MainContent = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  min-width: 0;
+  overflow-x: clip;
   min-height: calc(100vh - 70px);
 
   @media (min-width: 768px) {
@@ -652,8 +527,7 @@ const TopBar = styled.div`
   flex-direction: column;
   gap: 15px;
   padding: 15px;
-  background-color: var(--nb-white);
-  box-shadow: var(--nb-shadow-md);
+  border-bottom: 1px solid var(--nb-border);
 
   @media (min-width: 768px) {
     flex-direction: row;
@@ -678,7 +552,7 @@ const HeaderActions = styled.div`
 const SearchContainer = styled.div`
   display: flex;
   align-items: center;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   padding: 8px 15px;
   border: 1px solid var(--nb-border);
@@ -700,7 +574,7 @@ const SearchInput = styled.input`
 const DateFilterContainer = styled.div`
   display: flex;
   align-items: center;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   padding: 8px 15px;
   border: 1px solid var(--nb-border);
@@ -710,7 +584,7 @@ const DateFilterContainer = styled.div`
 const CollectionsTable = styled.table`
   width: 100%;
   border-collapse: collapse;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   overflow: hidden;
   box-shadow: var(--nb-shadow-md);
@@ -761,7 +635,7 @@ const EmptyState = styled.div`
   justify-content: center;
   padding: 40px 20px;
   text-align: center;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   box-shadow: var(--nb-shadow-md);
 
@@ -771,7 +645,7 @@ const EmptyState = styled.div`
 `;
 
 const PageTitle = styled.h1`
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--nb-ink);
   margin: 0;
@@ -780,14 +654,9 @@ const PageTitle = styled.h1`
     font-size: 1.5rem;
   }
 `;
-const NavCheckmark = styled.span`
-  margin-left: auto;
-  font-size: 0.9rem;
-  color: ${(props) => (props.active ? "var(--nb-blue)" : "var(--nb-ink)")};
-`;
 
 const TableHeader = styled.thead`
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
 `;
 
 const TableBody = styled.tbody``;
@@ -800,12 +669,12 @@ const TableRow = styled.tr`
   }
 
   &:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
 const SubTableRow = styled.tr`
-  background-color: #f9fafb;
+  background: rgba(255, 255, 255, 0.14);
   font-size: 0.8rem;
 
   td {
@@ -867,8 +736,8 @@ const WhatsAppBadge = styled.span`
 `;
 
 const WA_LABELS = {
-  received: "✓ Received",
-  not_received: "✗ Not Received",
+  received: "Received",
+  not_received: "Not received",
   sent: "Sent",
   no_phone: "No Phone",
   pending: "Pending",
@@ -904,7 +773,7 @@ const WaCellWrap = styled.div`
 
 const ResendWaBtn = styled.button`
   background: none;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--nb-border);
   border-radius: 6px;
   padding: 2px 7px;
   font-size: 0.85rem;
@@ -913,11 +782,33 @@ const ResendWaBtn = styled.button`
   line-height: 1.4;
   transition: background 0.15s;
   &:hover:not(:disabled) {
-    background: #eff6ff;
+    background: var(--nb-muted);
   }
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -937,147 +828,8 @@ const DateInput = styled.input`
   font-size: 0.9rem;
 `;
 
-const SidebarHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 20px;
-  height: 70px;
-  border-bottom: 1px solid var(--nb-border);
-`;
-
-const Logo = styled.div`
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--nb-blue);
-  white-space: nowrap;
-`;
-const UserProfile = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid var(--nb-border);
-`;
-
-const UserAvatar = styled.div`
-  color: var(--nb-blue);
-  margin-right: ${(props) => (props.collapsed ? "0" : "15px")};
-`;
-
-const UserInfo = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-const UserName = styled.div`
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--nb-ink);
-`;
-
-const UserRole = styled.div`
-  font-size: 0.75rem;
-  color: var(--nb-ink);
-`;
-
-const NavMenu = styled.div`
-  flex: 1;
-  padding: 20px 0;
-  overflow-y: auto;
-`;
-
-const NavItem = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: ${(props) => (props.active ? "var(--nb-blue)" : "var(--nb-ink)")};
-  background-color: ${(props) =>
-    props.active ? "var(--nb-muted)" : "transparent"};
-  cursor: pointer;
-  transition: all 0.3s;
-  white-space: nowrap;
-  overflow: hidden;
-
-  &:hover {
-    background-color: var(--nb-muted);
-    color: var(--nb-blue);
-  }
-`;
-
-const NavItemWithSubmenu = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-const NavItemMain = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: var(--nb-ink);
-  cursor: pointer;
-  transition: all 0.3s;
-  white-space: nowrap;
-  overflow: hidden;
-
-  &:hover {
-    background-color: var(--nb-muted);
-    color: var(--nb-blue);
-  }
-`;
-
-const NavIcon = styled.div`
-  font-size: 1rem;
-  margin-right: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-const NavText = styled.div`
-  flex: 1;
-`;
-
-const NavArrow = styled.div`
-  font-size: 0.8rem;
-`;
-
-const Submenu = styled.div`
-  padding-left: 40px;
-`;
-
-const SubmenuItem = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 8px 20px 8px 40px;
-  color: var(--nb-ink);
-  cursor: pointer;
-  font-size: 0.85rem;
-  transition: all 0.3s;
-
-  &:hover {
-    color: var(--nb-blue);
-  }
-`;
-
-const LogoutButton = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: var(--nb-ink);
-  cursor: pointer;
-  transition: all 0.3s;
-  border-top: 1px solid var(--nb-border);
-  white-space: nowrap;
-  overflow: hidden;
-
-  &:hover {
-    color: var(--nb-orange);
-    background-color: var(--nb-muted);
-  }
-`;
-
 const ErrorAlert = styled.div`
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 8px;
   padding: 20px;
@@ -1101,7 +853,7 @@ const LoadingContainer = styled.div`
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
 `;
 
 const Spinner = styled.div`
@@ -1143,6 +895,14 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   padding: 1rem;
+
+  /* pop-up backdrop */
+  background: rgba(20, 30, 50, 0.45);
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const DetailModal = styled.div`
@@ -1153,6 +913,16 @@ const DetailModal = styled.div`
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const ModalHeader = styled.div`
@@ -1198,7 +968,7 @@ const DetailRow = styled.div`
 const DetailLabel = styled.span`
   font-size: 0.8rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--nb-text-secondary);
   min-width: 120px;
   text-transform: capitalize;
 `;
@@ -1216,6 +986,13 @@ const BillsSection = styled.div`
   border-top: 1px solid var(--nb-border);
   padding-top: 1rem;
   margin-bottom: 1rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const BillRow = styled.div`
@@ -1230,7 +1007,7 @@ const BillRow = styled.div`
   color: var(--nb-ink);
 
   span {
-    color: #6b7280;
+    color: var(--nb-text-secondary);
   }
 `;
 
@@ -1285,6 +1062,13 @@ const ZoomOverlay = styled.div`
   justify-content: center;
   padding: 2rem;
   cursor: zoom-out;
+
+  /* pop-up backdrop */
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const ZoomedImage = styled.img`
@@ -1319,7 +1103,7 @@ const ZoomCloseBtn = styled.button`
 
 const NoSS = styled.p`
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: var(--nb-text-secondary);
   text-align: center;
   padding: 1rem 0;
   border-top: 1px solid var(--nb-border);

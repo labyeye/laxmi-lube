@@ -6,6 +6,7 @@ import Layout from "../components/Layout";
 import { useNavigate } from "react-router-dom";
 import { useModules } from "../contexts/ModuleContext";
 import axios from "axios";
+import { LuPencil, LuFileSpreadsheet, LuMail, LuLock, LuEye, LuEyeOff, LuFileText, LuFolderOpen } from "react-icons/lu";
 
 const API_BASE = "https://backend.laxmilube.in/api";
 
@@ -247,13 +248,13 @@ const RetailerAdd = () => {
             active={activeTab === "manual"}
             onClick={() => setActiveTab("manual")}
           >
-            ✏️ Manual Entry
+            <LuPencil /> Manual entry
           </Tab>
           <Tab
             active={activeTab === "excel"}
             onClick={() => setActiveTab("excel")}
           >
-            📊 Excel Import
+            <LuFileSpreadsheet /> Excel import
           </Tab>
         </TabRow>
 
@@ -428,7 +429,7 @@ const RetailerAdd = () => {
                           Email / Login ID <Required>*</Required>
                         </Label>
                         <InputWithIcon>
-                          <InputIcon>✉</InputIcon>
+                          <InputIcon><LuMail /></InputIcon>
                           <InputPadded
                             type="email"
                             placeholder="retailer@example.com"
@@ -448,7 +449,7 @@ const RetailerAdd = () => {
                           Password <Required>*</Required>
                         </Label>
                         <InputWithIcon>
-                          <InputIcon>🔒</InputIcon>
+                          <InputIcon><LuLock /></InputIcon>
                           <InputPadded
                             type={showPassword ? "text" : "password"}
                             placeholder="Min. 6 characters"
@@ -462,7 +463,7 @@ const RetailerAdd = () => {
                             type="button"
                             onClick={() => setShowPassword((v) => !v)}
                           >
-                            {showPassword ? "🙈" : "👁"}
+                            {showPassword ? <LuEyeOff /> : <LuEye />}
                           </EyeBtn>
                         </InputWithIcon>
                         {fieldErrors.password && (
@@ -474,7 +475,7 @@ const RetailerAdd = () => {
                           Confirm Password <Required>*</Required>
                         </Label>
                         <InputWithIcon>
-                          <InputIcon>🔒</InputIcon>
+                          <InputIcon><LuLock /></InputIcon>
                           <InputPadded
                             type={showPassword ? "text" : "password"}
                             placeholder="Re-enter password"
@@ -554,7 +555,7 @@ const RetailerAdd = () => {
                   onClick={() => document.getElementById("fileInput").click()}
                   hasFile={!!file}
                 >
-                  <DropIcon>{file ? "📄" : "📂"}</DropIcon>
+                  <DropIcon>{file ? <LuFileText /> : <LuFolderOpen />}</DropIcon>
                   <DropText>
                     {file ? file.name : "Click to choose an Excel file"}
                   </DropText>
@@ -672,11 +673,33 @@ const BackBtn = styled.button`
   &:hover {
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const PageTitle = styled.h1`
-  font-size: 1.6rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-weight: 600;
   color: var(--nb-ink);
   margin: 0;
 `;
@@ -710,11 +733,18 @@ const Tab = styled.button`
 `;
 
 const Card = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-lg);
   box-shadow: var(--nb-shadow-md);
   overflow: hidden;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const CardHeader = styled.div`
@@ -724,7 +754,7 @@ const CardHeader = styled.div`
 
 const CardTitle = styled.h2`
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--nb-white);
   margin: 0;
 `;
@@ -742,9 +772,7 @@ const Section = styled.div`
 
 const SectionLabel = styled.p`
   font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-weight: 600;
   color: var(--nb-blue);
   margin: 0 0 1rem;
 `;
@@ -773,7 +801,7 @@ const FieldGroup = styled.div`
 
 const Label = styled.label`
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--nb-ink);
 `;
 
@@ -868,7 +896,7 @@ const ToggleSection = styled.div`
   padding: 1rem 1.25rem;
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius);
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
   box-shadow: var(--nb-shadow-sm);
   user-select: none;
@@ -878,7 +906,7 @@ const ToggleInfo = styled.div``;
 
 const ToggleTitle = styled.p`
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--nb-ink);
   margin: 0;
 `;
@@ -978,6 +1006,28 @@ const CancelBtn = styled.button`
   &:hover {
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const SubmitBtn = styled.button`
@@ -990,7 +1040,7 @@ const SubmitBtn = styled.button`
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius);
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   box-shadow: var(--nb-shadow-md);
   transition:
@@ -1002,6 +1052,28 @@ const SubmitBtn = styled.button`
   }
   &:not(:disabled):hover {
     box-shadow: var(--nb-shadow-lg);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 

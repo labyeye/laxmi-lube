@@ -8,6 +8,7 @@ import {
   MilestoneBar, Status, RewardPhoto, Figure, Delta,
   PrimaryBtn, SecondaryBtn, TextBtn, SheetBackdrop, SheetBox,
 } from "../components/rewards/RewardsUI";
+import CountUp from "../components/CountUp";
 
 const API = "https://backend.laxmilube.in/api/gamification";
 const auth = () => ({
@@ -113,22 +114,22 @@ const Overview = ({ onPending }) => {
       <Cards>
         <Card>
           <CardLabel>Points outstanding</CardLabel>
-          <CardValue>{pts(t.outstandingPoints)}</CardValue>
+          <CardValue><CountUp>{pts(t.outstandingPoints)}</CountUp></CardValue>
           <Muted>Worth {inr(t.liabilityRupees)} at {inr(data.settings.pointValueRupees)} a point</Muted>
         </Card>
         <Card>
           <CardLabel>Issued this month</CardLabel>
-          <CardValue>{pts(data.month.issued)}</CardValue>
+          <CardValue><CountUp>{pts(data.month.issued)}</CountUp></CardValue>
           <Muted>Incl. <Figure>{pts(data.month.adjustments)}</Figure> from adjustments</Muted>
         </Card>
         <Card>
           <CardLabel>Redeemed this month</CardLabel>
-          <CardValue>{pts(data.month.redeemed)}</CardValue>
+          <CardValue><CountUp>{pts(data.month.redeemed)}</CountUp></CardValue>
           <Muted><Figure>{pts(data.month.expired)}</Figure> expired</Muted>
         </Card>
         <Card>
           <CardLabel>Cash rewards owed</CardLabel>
-          <CardValue>{inr(t.approvedCashOwed)}</CardValue>
+          <CardValue><CountUp>{inr(t.approvedCashOwed)}</CountUp></CardValue>
           <Muted>{t.pendingRedemptions ? `${t.pendingRedemptions} request${t.pendingRedemptions === 1 ? "" : "s"} waiting for you` : "No requests waiting"}</Muted>
         </Card>
       </Cards>
@@ -946,14 +947,37 @@ const Count = styled(Figure)`
 `;
 const Cards = styled.div`display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;`;
 const surface = `background: ${T.surface}; border-radius: 12px; box-shadow: inset 0 0 0 1px ${T.line}, 0 1px 2px rgba(0, 0, 0, 0.04);`;
-const Card = styled.div`${surface} padding: 20px;`;
+const Card = styled.div`${surface} padding: 20px;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+`;
 const CardLabel = styled.div`color: ${T.text2};`;
 const CardValue = styled(Figure)`display: block; margin: 8px 0 4px; font-size: 28px; line-height: 32px; font-weight: 500; color: ${T.ink};`;
-const Panel = styled.div`${surface} padding: 20px; margin-bottom: 24px;`;
+const Panel = styled.div`${surface} padding: 20px; margin-bottom: 24px;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+`;
 const PanelHead = styled.div`display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;`;
 const SubHead = styled(PanelHead)`margin: 24px 0 8px;`;
 const PanelTitle = styled.h3`margin: 0 0 12px; color: ${T.ink}; font-size: 16px; line-height: 24px; font-weight: 500;`;
-const Toolbar = styled.div`display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;`;
+const Toolbar = styled.div`display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+`;
 const Row = styled.div`display: flex; gap: 8px; align-items: center; flex-wrap: wrap;`;
 const Grid = styled.div`display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px;`;
 const Field = styled.div`display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;`;
@@ -971,7 +995,14 @@ const Select = styled.select`${field} padding-right: 32px;`;
 const TextArea = styled.textarea`${field} height: auto; padding: 8px 12px; width: 100%; resize: vertical; line-height: 20px;`;
 const Check = styled.label`display: flex; gap: 8px; align-items: center; margin: 8px 0; color: ${T.ink}; input { accent-color: var(--nb-blue); width: 16px; height: 16px; }`;
 const Actions = styled.div`display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;`;
-const TableWrap = styled.div`overflow-x: auto;`;
+const TableWrap = styled.div`overflow-x: auto;
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+`;
 const Table = styled.table`width: 100%; border-collapse: collapse;`;
 const Th = styled.th`
   text-align: ${(p) => (p.$r ? "right" : "left")}; height: 36px; padding: 0 12px;
@@ -991,8 +1022,8 @@ const Chips = styled.div`display: flex; gap: 8px; flex-wrap: wrap;`;
 const Chip = styled.button`
   height: 32px; padding: 0 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px;
   border: 1px solid ${(p) => (p.$on ? T.accent : T.lineStrong)};
-  background: ${(p) => (p.$on ? "rgba(0, 114, 188, 0.08)" : T.surface)};
-  color: ${(p) => (p.$on ? "#005a94" : T.text2)};
+  background: ${(p) => (p.$on ? "var(--nb-blue-light)" : T.surface)};
+  color: ${(p) => (p.$on ? "var(--nb-blue-medium)" : T.text2)};
   transition: background-color 150ms ${T.ease}, border-color 150ms ${T.ease}, color 150ms ${T.ease};
   &:focus-visible { outline: 2px solid ${T.accent}; outline-offset: 2px; }
 `;
@@ -1010,7 +1041,7 @@ const ThumbActions = styled.div`
     display: flex; align-items: center; justify-content: center;
     background: rgba(255, 255, 255, 0.92); color: ${T.ink}; box-shadow: inset 0 0 0 1px ${T.line};
     transition: background-color 150ms ${T.ease};
-    &:hover { background: #fff; }
+    &:hover { background: rgba(255, 255, 255, 0.14); }
   }
 `;
 const CoverTag = styled.span`

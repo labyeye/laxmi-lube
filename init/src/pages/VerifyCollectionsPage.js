@@ -2,23 +2,10 @@ import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { fmtDate } from "../utils/dateFormat";
 import styled, { keyframes } from "styled-components";
-import {
-  FaHome,
-  FaCheckDouble,
-  FaSignOutAlt,
-  FaUserCircle,
-  FaSearch,
-  FaCalendarAlt,
-  FaEye,
-  FaMoneyBillWave,
-  FaChevronDown,
-  FaChevronRight,
-  FaSearchPlus,
-  FaCheckCircle,
-  FaDownload,
-} from "react-icons/fa";
+import { FaSearch, FaCalendarAlt, FaEye, FaMoneyBillWave, FaChevronDown, FaChevronRight, FaSearchPlus, FaCheckCircle, FaDownload } from "react-icons/fa";
 import { jsPDF } from "jspdf";
-import { useNavigate } from "react-router-dom";
+
+import { AppShell, AppSidebar } from "../components/Layout";
 
 const spin = keyframes`
   0% { transform: rotate(0deg); }
@@ -26,8 +13,8 @@ const spin = keyframes`
 `;
 
 const VerifyCollectionsPage = () => {
-  const navigate = useNavigate();
-  const [staffInfo, setStaffInfo] = useState({ name: "Loading..." });
+  
+  const [, setStaffInfo] = useState({ name: "Loading..." });
   const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -99,11 +86,7 @@ const VerifyCollectionsPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
-  };
+  
 
   const formatDate = fmtDate;
 
@@ -298,41 +281,8 @@ const VerifyCollectionsPage = () => {
   }
 
   return (
-    <DashboardLayout>
-      <Sidebar>
-        <SidebarHeader>
-          <Logo>BillTrack</Logo>
-        </SidebarHeader>
-        <UserProfile>
-          <UserAvatar>
-            <FaUserCircle size={32} />
-          </UserAvatar>
-          <UserInfo>
-            <UserName>{staffInfo.name}</UserName>
-            <UserRole>Verifier</UserRole>
-          </UserInfo>
-        </UserProfile>
-        <NavMenu>
-          <NavItem onClick={() => navigate("/staff")}>
-            <NavIcon>
-              <FaHome />
-            </NavIcon>
-            <NavText>Dashboard</NavText>
-          </NavItem>
-          <NavItem active>
-            <NavIcon>
-              <FaCheckDouble />
-            </NavIcon>
-            <NavText>Verify Collections</NavText>
-          </NavItem>
-        </NavMenu>
-        <LogoutButton onClick={handleLogout}>
-          <NavIcon>
-            <FaSignOutAlt />
-          </NavIcon>
-          <NavText>Logout</NavText>
-        </LogoutButton>
-      </Sidebar>
+    <AppShell>
+      <AppSidebar />
 
       <MainContent>
         <TopBar>
@@ -750,8 +700,8 @@ const VerifyCollectionsPage = () => {
                         $match={digitMatchResult === "verified"}
                       >
                         {digitMatchResult === "verified"
-                          ? "✓ Digits matched — Verified"
-                          : "✗ Digits did not match — Not Verified"}
+                          ? "Digits matched — Verified"
+                          : "Digits did not match — Not Verified"}
                       </MatchResultBadge>
                     )}
                   </DigitVerifyBox>
@@ -829,122 +779,9 @@ const VerifyCollectionsPage = () => {
           />
         </ZoomOverlay>
       )}
-    </DashboardLayout>
+    </AppShell>
   );
 };
-
-const DashboardLayout = styled.div`
-  display: flex;
-  min-height: 100vh;
-  background-color: var(--nb-muted);
-  flex-direction: column;
-
-  @media (min-width: 768px) {
-    flex-direction: row;
-  }
-`;
-
-const Sidebar = styled.div`
-  width: 100%;
-  background-color: var(--nb-white);
-  box-shadow: var(--nb-shadow-md);
-  display: flex;
-  flex-direction: column;
-
-  @media (min-width: 768px) {
-    width: 250px;
-    height: 100vh;
-    position: sticky;
-    top: 0;
-  }
-`;
-
-const SidebarHeader = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 0 20px;
-  height: 70px;
-  border-bottom: 1px solid var(--nb-border);
-`;
-
-const Logo = styled.div`
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--nb-blue);
-`;
-
-const UserProfile = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid var(--nb-border);
-`;
-
-const UserAvatar = styled.div`
-  color: var(--nb-blue);
-  margin-right: 15px;
-`;
-
-const UserInfo = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-const UserName = styled.div`
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--nb-ink);
-`;
-
-const UserRole = styled.div`
-  font-size: 0.75rem;
-  color: var(--nb-ink);
-`;
-
-const NavMenu = styled.div`
-  flex: 1;
-  padding: 20px 0;
-`;
-
-const NavItem = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: ${(props) => (props.active ? "var(--nb-blue)" : "var(--nb-ink)")};
-  background-color: ${(props) =>
-    props.active ? "var(--nb-muted)" : "transparent"};
-  cursor: pointer;
-
-  &:hover {
-    background-color: var(--nb-muted);
-    color: var(--nb-blue);
-  }
-`;
-
-const NavIcon = styled.div`
-  font-size: 1rem;
-  margin-right: 10px;
-  display: flex;
-  align-items: center;
-`;
-
-const NavText = styled.div`
-  flex: 1;
-`;
-
-const LogoutButton = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: var(--nb-ink);
-  cursor: pointer;
-  border-top: 1px solid var(--nb-border);
-
-  &:hover {
-    color: var(--nb-orange);
-    background-color: var(--nb-muted);
-  }
-`;
 
 const MainContent = styled.div`
   flex: 1;
@@ -962,8 +799,7 @@ const TopBar = styled.div`
   flex-direction: column;
   gap: 15px;
   padding: 15px;
-  background-color: var(--nb-white);
-  box-shadow: var(--nb-shadow-md);
+  border-bottom: 1px solid var(--nb-border);
 
   @media (min-width: 768px) {
     flex-direction: row;
@@ -975,7 +811,7 @@ const TopBar = styled.div`
 `;
 
 const PageTitle = styled.h1`
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--nb-ink);
   margin: 0;
@@ -999,7 +835,7 @@ const HeaderActions = styled.div`
 const SearchContainer = styled.div`
   display: flex;
   align-items: center;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   padding: 8px 15px;
   border: 1px solid var(--nb-border);
@@ -1022,7 +858,7 @@ const SearchInput = styled.input`
 const DateFilterContainer = styled.div`
   display: flex;
   align-items: center;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   padding: 8px 15px;
   border: 1px solid var(--nb-border);
@@ -1048,6 +884,28 @@ const RefreshBtn = styled.button`
   &:hover {
     opacity: 0.9;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ContentArea = styled.div`
@@ -1064,8 +922,15 @@ const TableContainer = styled.div`
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: 8px;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   box-shadow: var(--nb-shadow-md);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const DataTable = styled.table`
@@ -1084,11 +949,9 @@ const DataTable = styled.table`
   th {
     color: var(--nb-ink);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     font-size: 0.75rem;
     white-space: nowrap;
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   td {
@@ -1101,12 +964,12 @@ const DataTable = styled.table`
   }
 
   tr:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
 const SubRow = styled.tr`
-  background-color: #f9fafb;
+  background: rgba(255, 255, 255, 0.14);
   font-size: 0.8rem;
 
   td {
@@ -1131,7 +994,7 @@ const PaymentMode = styled.span`
   border-radius: 12px;
   font-size: 0.75rem;
   font-weight: 600;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: ${(props) =>
     props.mode === "Cash" ||
     props.mode === "upi" ||
@@ -1178,7 +1041,7 @@ const LoadingContainer = styled.div`
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
 `;
 
 const Spinner = styled.div`
@@ -1192,7 +1055,7 @@ const Spinner = styled.div`
 `;
 
 const ErrorAlert = styled.div`
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 8px;
   padding: 20px;
@@ -1207,7 +1070,7 @@ const EmptyState = styled.div`
   justify-content: center;
   padding: 60px 20px;
   text-align: center;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   box-shadow: var(--nb-shadow-md);
 `;
@@ -1227,6 +1090,14 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   padding: 1rem;
+
+  /* pop-up backdrop */
+  background: rgba(20, 30, 50, 0.45);
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const DetailModal = styled.div`
@@ -1237,6 +1108,16 @@ const DetailModal = styled.div`
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const ModalHeader = styled.div`
@@ -1282,7 +1163,7 @@ const DetailRow = styled.div`
 const DetailLabel = styled.span`
   font-size: 0.8rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--nb-text-secondary);
   min-width: 120px;
   text-transform: capitalize;
 `;
@@ -1300,6 +1181,13 @@ const BillsSection = styled.div`
   border-top: 1px solid var(--nb-border);
   padding-top: 1rem;
   margin-bottom: 1rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const BillVerifyRow = styled.div`
@@ -1320,7 +1208,7 @@ const BillVerifyTopLine = styled.div`
     font-size: 0.875rem;
     color: var(--nb-ink);
     span {
-      color: #6b7280;
+      color: var(--nb-text-secondary);
     }
   }
 
@@ -1350,25 +1238,23 @@ const RemarksInput = styled.textarea`
 
 const SavedRemark = styled.div`
   font-size: 0.78rem;
-  color: #6b7280;
+  color: var(--nb-text-secondary);
   font-style: italic;
 `;
 
 const DigitVerifyBox = styled.div`
   margin-top: 12px;
   padding: 14px 16px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--nb-border);
   border-radius: 10px;
 `;
 
 const DigitVerifyLabel = styled.div`
   font-size: 0.78rem;
-  font-weight: 700;
-  color: #475569;
+  font-weight: 600;
+  color: var(--nb-text-secondary);
   margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
 `;
 
 const DigitVerifyRow = styled.div`
@@ -1381,16 +1267,15 @@ const DigitInput = styled.input`
   width: 120px;
   padding: 8px 12px;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 4px;
-  border: 2px solid #cbd5e1;
+  border: 2px solid var(--nb-border);
   border-radius: 8px;
   outline: none;
   text-align: center;
-  text-transform: uppercase;
   transition: border-color 0.15s;
   &:focus {
-    border-color: #3b82f6;
+    border-color: var(--nb-blue);
   }
 `;
 
@@ -1399,20 +1284,42 @@ const VerifyAllBtn = styled.button`
   align-items: center;
   gap: 6px;
   padding: 8px 20px;
-  background: #1e293b;
+  background: var(--nb-ink);
   color: #fff;
   border: none;
   border-radius: 8px;
   font-size: 0.88rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.15s;
   &:hover:not(:disabled) {
-    background: #334155;
+    background: var(--nb-text-secondary);
   }
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -1421,7 +1328,7 @@ const MatchResultBadge = styled.div`
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 600;
   background: ${(p) => (p.$match ? "#dcfce7" : "#fee2e2")};
   color: ${(p) => (p.$match ? "#15803d" : "#991b1b")};
   border-left: 4px solid ${(p) => (p.$match ? "#22c55e" : "#ef4444")};
@@ -1433,7 +1340,7 @@ const FilterSelect = styled.select`
   padding: 3px 6px;
   font-size: 0.72rem;
   color: var(--nb-ink);
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
   outline: none;
   width: 100%;
@@ -1486,7 +1393,7 @@ const ZoomHint = styled.div`
 
 const NoSS = styled.p`
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: var(--nb-text-secondary);
   text-align: center;
   padding: 1rem 0;
   border-top: 1px solid var(--nb-border);
@@ -1502,6 +1409,13 @@ const ZoomOverlay = styled.div`
   justify-content: center;
   padding: 2rem;
   cursor: zoom-out;
+
+  /* pop-up backdrop */
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const ZoomedImage = styled.img`
@@ -1547,6 +1461,28 @@ const ClearFiltersBtn = styled.button`
   &:hover {
     background: var(--nb-muted);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const DownloadPdfBtn = styled.button`
@@ -1565,6 +1501,28 @@ const DownloadPdfBtn = styled.button`
 
   &:hover {
     background: var(--nb-muted);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 

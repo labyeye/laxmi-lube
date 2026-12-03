@@ -24,6 +24,8 @@ import {
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import * as xlsx from "xlsx";
+import { LuCalendar, LuUser, LuBuilding2, LuTriangleAlert } from "react-icons/lu";
+import CountUp from "../components/CountUp";
 
 const API_BASE = "https://backend.laxmilube.in/api";
 const getAuthHeaders = () => ({
@@ -722,12 +724,12 @@ const RetailerList = () => {
         <RCardAvatar>{initials}</RCardAvatar>
         <RCardName>{name}</RCardName>
         {address && <RCardSub>{address}</RCardSub>}
-        {record.dayAssigned && <RCardSub>📅 {record.dayAssigned}</RCardSub>}
+        {record.dayAssigned && <RCardSub><LuCalendar /> {record.dayAssigned}</RCardSub>}
         {record.assignedTo?.name && (
-          <RCardSub>👤 {record.assignedTo.name}</RCardSub>
+          <RCardSub><LuUser /> {record.assignedTo.name}</RCardSub>
         )}
         {record.company?.name && (
-          <RCardSub>🏢 {record.company.name}</RCardSub>
+          <RCardSub><LuBuilding2 /> {record.company.name}</RCardSub>
         )}
         <RCardStatus active={isActive}>
           {isActive ? (
@@ -828,19 +830,19 @@ const RetailerList = () => {
         {/* Stats Strip */}
         <StatsGrid>
           <StatCard accent="var(--nb-blue)">
-            <div className="val">{stats.total}</div>
+            <div className="val"><CountUp>{stats.total}</CountUp></div>
             <div className="lbl">Total Retailers</div>
           </StatCard>
           <StatCard accent="var(--nb-blue-medium)">
-            <div className="val">{stats.active}</div>
+            <div className="val"><CountUp>{stats.active}</CountUp></div>
             <div className="lbl">Active</div>
           </StatCard>
           <StatCard accent="var(--nb-orange)">
-            <div className="val">{stats.pending}</div>
+            <div className="val"><CountUp>{stats.pending}</CountUp></div>
             <div className="lbl">Pending</div>
           </StatCard>
           <StatCard accent="var(--nb-blue)">
-            <div className="val">{stats.recent}</div>
+            <div className="val"><CountUp>{stats.recent}</CountUp></div>
             <div className="lbl">Added This Month</div>
           </StatCard>
         </StatsGrid>
@@ -1667,7 +1669,7 @@ const RetailerList = () => {
               {deleteConfirm.dueBills.length > 0 ? (
                 <>
                   <DueBillsWarning>
-                    ⚠️ <strong>{deleteConfirm.name}</strong> has{" "}
+                    <LuTriangleAlert /> <strong>{deleteConfirm.name}</strong> has{" "}
                     <strong>{deleteConfirm.dueBills.length}</strong> bill
                     {deleteConfirm.dueBills.length > 1 ? "s" : ""} with
                     outstanding dues:
@@ -1714,7 +1716,7 @@ const RetailerList = () => {
 const PageWrapper = styled.div`
   padding: 1rem;
   min-height: 100vh;
-  background: #ffffff;
+  background: transparent;
   @media (min-width: 768px) {
     padding: 1.5rem 2rem;
   }
@@ -1736,7 +1738,7 @@ const PageTitleGroup = styled.div`
   gap: 0.75rem;
   flex: 1;
   h1 {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     color: var(--nb-ink);
     margin: 0;
   }
@@ -1766,6 +1768,28 @@ const RefreshBtn = styled.button`
     background: var(--nb-blue);
     color: var(--nb-white);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ExportBtn = styled.button`
@@ -1784,6 +1808,28 @@ const ExportBtn = styled.button`
   &:hover {
     transform: translateY(-1px);
     box-shadow: var(--nb-shadow-md);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -1804,13 +1850,35 @@ const AddBtn = styled.button`
     transform: translateY(-1px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const Alert = styled.div`
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
   border-radius: var(--nb-radius-sm);
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-left: 4px solid var(--nb-orange);
   color: var(--nb-orange);
   font-weight: 500;
@@ -1827,7 +1895,7 @@ const StatsGrid = styled.div`
 `;
 
 const StatCard = styled.div`
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-left: 5px solid ${(p) => p.accent || "var(--nb-blue)"};
   border-radius: var(--nb-radius);
@@ -1835,17 +1903,22 @@ const StatCard = styled.div`
   box-shadow: var(--nb-shadow-sm);
   .val {
     font-size: 1.8rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--nb-ink);
   }
   .lbl {
     font-size: 0.78rem;
     font-weight: 600;
-    text-transform: uppercase;
     color: var(--nb-blue-medium);
-    letter-spacing: 0.5px;
     margin-top: 0.25rem;
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const Toolbar = styled.div`
@@ -1855,9 +1928,15 @@ const Toolbar = styled.div`
   gap: 0.75rem;
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius);
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SearchBox = styled.div`
@@ -1866,7 +1945,7 @@ const SearchBox = styled.div`
   gap: 0.5rem;
   flex: 1;
   min-width: 200px;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-sm);
   padding: 0.4rem 0.75rem;
@@ -1904,7 +1983,7 @@ const FilterSelect = styled.select`
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-sm);
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   font-size: 0.85rem;
   cursor: pointer;
@@ -1941,6 +2020,28 @@ const ViewBtn = styled.button`
   background: ${(p) => (p.active ? "var(--nb-blue)" : "var(--nb-white)")};
   color: ${(p) => (p.active ? "var(--nb-white)" : "var(--nb-ink)")};
   transition: all var(--nb-transition);
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 /* Cards */
@@ -1952,7 +2053,7 @@ const CardsGrid = styled.div`
 
 const RCard = styled.div`
   position: relative;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius);
   padding: 1.25rem;
@@ -1970,6 +2071,13 @@ const RCard = styled.div`
     transform: translateY(-2px);
     box-shadow: var(--nb-shadow-lg);
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const CardEditBtn = styled.button`
@@ -1985,6 +2093,28 @@ const CardEditBtn = styled.button`
   &:hover {
     background: var(--nb-border);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const RowEditBtn = styled.button`
@@ -1997,6 +2127,28 @@ const RowEditBtn = styled.button`
   font-size: 0.85rem;
   &:hover {
     background: var(--nb-muted);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -2011,12 +2163,12 @@ const RCardAvatar = styled.div`
   align-items: center;
   justify-content: center;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: var(--nb-shadow-sm);
 `;
 
 const RCardName = styled.div`
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.95rem;
   color: var(--nb-ink);
 `;
@@ -2033,7 +2185,7 @@ const RCardStatus = styled.span`
   padding: ${(p) => (p.compact ? "0.15rem 0.4rem" : "0.2rem 0.6rem")};
   border-radius: 999px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   border: 1px solid var(--nb-border);
   background: ${(p) => (p.active ? "var(--nb-blue-light)" : "var(--nb-muted)")};
   color: ${(p) => (p.active ? "var(--nb-ink)" : "var(--nb-border)")};
@@ -2046,25 +2198,30 @@ const TableWrapper = styled.div`
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius);
   box-shadow: var(--nb-shadow-md);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const CompactTable = styled.table`
   width: 100%;
   min-width: 600px;
   border-collapse: collapse;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 `;
 
 const CHead = styled.thead``;
 
 const CTh = styled.th`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   padding: 0.7rem 1rem;
   border-bottom: 1px solid var(--nb-border);
   text-align: left;
@@ -2076,7 +2233,7 @@ const CTh = styled.th`
 `;
 
 const CFilterTh = styled.th`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   padding: 0.35rem 0.6rem;
   border-bottom: 1px solid var(--nb-border);
 `;
@@ -2091,7 +2248,7 @@ const CFilterInput = styled.input`
   letter-spacing: normal;
   border: 1px solid var(--nb-border);
   border-radius: 4px;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
 `;
 
@@ -2105,7 +2262,7 @@ const CRow = styled.tr`
     border-bottom: 1px solid var(--nb-border);
   }
   &:hover td {
-    background: var(--nb-cream);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
@@ -2157,6 +2314,14 @@ const ModalOverlay = styled.div`
   justify-content: center;
   z-index: 999;
   padding: 1rem;
+
+  /* pop-up backdrop */
+  background: rgba(20, 30, 50, 0.45);
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const ModalCard = styled.div`
@@ -2168,6 +2333,16 @@ const ModalCard = styled.div`
   box-shadow: var(--nb-shadow-lg);
   max-height: 90vh;
   overflow-y: auto;
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 720px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const ModalHeader = styled.div`
@@ -2240,7 +2415,7 @@ const Field = styled.div`
     padding: 0.55rem 0.7rem;
     font-size: 0.9rem;
     color: var(--nb-ink);
-    background: var(--nb-white);
+    background: rgba(255, 255, 255, 0.14);
     outline: none;
   }
 `;
@@ -2278,6 +2453,28 @@ const SecondaryBtn = styled.button`
   padding: 0.5rem 0.9rem;
   font-weight: 600;
   cursor: pointer;
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const PrimaryBtn = styled.button`
@@ -2296,6 +2493,28 @@ const PrimaryBtn = styled.button`
     opacity: 0.6;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const SuccessMsg = styled.div`
@@ -2310,7 +2529,7 @@ const SuccessMsg = styled.div`
 
 const ErrorMsg = styled.div`
   margin: 0.8rem 1.25rem 0;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-orange);
   color: var(--nb-orange);
   border-radius: 8px;
@@ -2329,7 +2548,7 @@ const Hint = styled.div`
   font-size: 0.8rem;
   color: var(--nb-blue-medium);
   padding: 0.7rem;
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 8px;
 `;
@@ -2351,7 +2570,7 @@ const DeleteConfirmHeader = styled.div`
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--nb-border);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--nb-ink);
   background: var(--nb-muted);
 `;
@@ -2392,7 +2611,7 @@ const DueBillItem = styled.div`
 `;
 
 const DueBillAmount = styled.span`
-  font-weight: 700;
+  font-weight: 600;
   color: #dc2626;
 `;
 
@@ -2427,6 +2646,28 @@ const DangerBtn = styled.button`
     opacity: 0.55;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const CardActionBtns = styled.div`
@@ -2454,6 +2695,28 @@ const CardDeleteBtn = styled.button`
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const RowActionBtns = styled.div`
@@ -2477,6 +2740,28 @@ const RowDeleteBtn = styled.button`
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ImportStepRow = styled.div`
@@ -2490,7 +2775,7 @@ const ImportStepDot = styled.div`
   padding: 0.3rem 0.8rem;
   border-radius: 20px;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   background: ${(p) => (p.active ? "var(--nb-blue)" : "var(--nb-muted)")};
   color: ${(p) => (p.active ? "var(--nb-white)" : "var(--nb-blue-medium)")};
@@ -2516,7 +2801,7 @@ const FieldCheckboxGrid = styled.div`
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.75rem;
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 8px;
 `;
@@ -2558,11 +2843,18 @@ const ImportResultCard = styled.div`
   border-radius: 10px;
   padding: 1rem;
   text-align: center;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const ImportResultCount = styled.div`
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--nb-ink);
   line-height: 1;
 `;
@@ -2570,7 +2862,7 @@ const ImportResultCount = styled.div`
 const ImportResultLabel = styled.div`
   font-size: 0.75rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--nb-text-secondary);
   margin-top: 0.35rem;
 `;
 
@@ -2600,7 +2892,7 @@ const UpdatedDetailName = styled.span`
 
 const UpdatedDetailFields = styled.span`
   font-size: 0.75rem;
-  color: #0369a1;
+  color: var(--nb-blue);
   font-weight: 500;
 `;
 
@@ -2610,7 +2902,7 @@ const ImportProgressBox = styled.div`
 
 const ImportProgressText = styled.div`
   font-size: 0.85rem;
-  color: #374151;
+  color: var(--nb-text-secondary);
   margin-bottom: 0.4rem;
   font-weight: 500;
 `;
@@ -2618,14 +2910,14 @@ const ImportProgressText = styled.div`
 const ImportProgressTrack = styled.div`
   width: 100%;
   height: 10px;
-  background: #e5e7eb;
+  background: var(--nb-border);
   border-radius: 5px;
   overflow: hidden;
 `;
 
 const ImportProgressFill = styled.div`
   height: 100%;
-  background: #2563eb;
+  background: var(--nb-blue);
   border-radius: 5px;
   transition: width 0.2s ease;
 `;

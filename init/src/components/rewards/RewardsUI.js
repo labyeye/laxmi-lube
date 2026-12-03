@@ -10,8 +10,9 @@ export const T = {
   text2: "#4b5563", // secondary text
   muted: "#6b7280", // meta, captions, icons
   accent: "var(--nb-blue)",
-  surface: "#ffffff",
-  raised: "#f4f5f7",
+  gold: "var(--nb-gold)",
+  surface: "var(--nb-cream)",
+  raised: "var(--nb-muted)",
   page: "#fafafa",
   line: "rgba(31, 41, 55, 0.08)",
   lineStrong: "rgba(31, 41, 55, 0.14)",
@@ -93,7 +94,7 @@ const Track = styled.div`
 const Fill = styled.div`
   position: absolute;
   inset: 0;
-  background: ${T.accent};
+  background: ${T.gold};
   transform-origin: left center;
   transition: transform 500ms ${T.ease};
 `;
@@ -223,7 +224,7 @@ export const PrimaryBtn = styled.button`
   background: ${T.accent};
   color: #fff;
   font-weight: 500;
-  &:hover:not(:disabled) { background: #00609f; }
+  &:hover:not(:disabled) { background: var(--nb-blue-medium); }
   &:disabled { background: ${T.raised}; color: ${T.muted}; }
 `;
 export const SecondaryBtn = styled.button`

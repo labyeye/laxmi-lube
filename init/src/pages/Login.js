@@ -7,60 +7,19 @@ const LoginContainer = styled.div`
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: var(--nb-cream);
-  padding: 20px;
-  position: relative;
-  overflow: hidden;
-
-  &::before {
-    content: "";
-    position: absolute;
-    width: 500px;
-    height: 500px;
-    background: var(--nb-cream);
-    top: -200px;
-    right: -200px;
-    animation: float 6s ease-in-out infinite;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    width: 400px;
-    height: 400px;
-    background: var(--nb-cream);
-    bottom: -150px;
-    left: -150px;
-    animation: float 8s ease-in-out infinite reverse;
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0) rotate(0deg);
-    }
-    50% {
-      transform: translateY(-30px) rotate(10deg);
-    }
-  }
+  padding: 24px;
 `;
 
 const LoginWrapper = styled.div`
   display: flex;
-  background: var(--nb-muted);
-  backdrop-filter: blur(20px);
-  border-radius: 20px;
-  box-shadow: var(--nb-shadow-md);
-  overflow: hidden;
+  flex-direction: column;
   width: 100%;
-  max-width: 450px;
-  border: 1px solid var(--nb-border);
-  position: relative;
-  z-index: 1;
-
-  @media (max-width: 768px) {
-    flex-direction: column;
-  }
+  max-width: 420px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(28px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 8px 32px rgba(60, 42, 8, 0.14);
 `;
 
 const LoginFormSection = styled.div`
@@ -80,13 +39,30 @@ const FormTitle = styled.h2`
   text-align: center;
   margin-bottom: 2rem;
   font-weight: 600;
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   text-shadow: none;
 `;
 
 const Logo = styled.div`
-  text-align: center;
-  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 24px;
+
+  img {
+    width: 72px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  strong {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  span {
+    font-size: 13px;
+    color: var(--nb-text-secondary);
+  }
 `;
 
 const InputGroup = styled.div`
@@ -108,7 +84,7 @@ const InputField = styled.input`
   border-radius: 8px;
   font-size: 1rem;
   transition: all 0.3s ease;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.6);
   color: var(--nb-ink);
 
   &::placeholder {
@@ -116,7 +92,7 @@ const InputField = styled.input`
   }
 
   &:focus {
-    border-color: var(--nb-orange);
+    border-color: #b91c1c;
     box-shadow: var(--nb-shadow-md);
     outline: none;
     background: var(--nb-muted);
@@ -126,45 +102,35 @@ const InputField = styled.input`
 const SubmitButton = styled.button`
   width: 100%;
   padding: 0.8rem;
-  background: var(--nb-cream);
-  color: var(--nb-blue);
+  background: var(--nb-blue);
+  color: var(--nb-white);
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s ease;
   margin-top: 0.5rem;
-  box-shadow: var(--nb-shadow-md);
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--nb-shadow-md);
-    background: var(--nb-cream);
-  }
-
-  &:active {
-    transform: translateY(0);
+    background: var(--nb-blue-medium);
   }
 
   &:disabled {
     background: var(--nb-muted);
-    color: var(--nb-ink);
+    color: var(--nb-text-secondary);
     cursor: not-allowed;
-    transform: none;
-    box-shadow: var(--nb-shadow-md);
   }
 `;
 
 const ErrorMessage = styled.p`
-  color: var(--nb-orange);
+  color: #b91c1c;
   text-align: center;
   margin-top: 1rem;
   font-size: 0.9rem;
   background: var(--nb-muted);
   padding: 0.75rem;
   border-radius: 6px;
-  border: 1px solid var(--nb-orange);
+  border: 1px solid #b91c1c;
 `;
 
 const FooterText = styled.p`
@@ -174,7 +140,7 @@ const FooterText = styled.p`
   font-size: 0.8rem;
 
   a {
-    color: var(--nb-orange);
+    color: var(--nb-blue);
     text-decoration: none;
     font-weight: 500;
 
@@ -229,10 +195,12 @@ const Login = () => {
       <LoginWrapper>
         <LoginFormSection>
           <Logo>
-            <img src={logo} alt="Logo" />
+            <img src={logo} alt="" />
+            <strong>Laxmi Lube Private Limited</strong>
+            <span>Bills, collections and orders</span>
           </Logo>
 
-          <FormTitle>Welcome Back</FormTitle>
+          <FormTitle>Sign in</FormTitle>
 
           <form onSubmit={handleLogin}>
             <InputGroup>

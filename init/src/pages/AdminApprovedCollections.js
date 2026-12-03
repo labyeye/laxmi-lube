@@ -456,7 +456,7 @@ const Header = styled.header`
     align-items: center;
 
     h1 {
-      font-size: 1.8rem;
+      font-size: 1.5rem;
     }
   }
 `;
@@ -476,7 +476,7 @@ const HeaderActions = styled.div`
 const SearchBox = styled.div`
   display: flex;
   align-items: center;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   box-shadow: var(--nb-shadow-md);
@@ -497,7 +497,7 @@ const SearchBox = styled.div`
 const DateBox = styled.div`
   display: flex;
   align-items: center;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   box-shadow: var(--nb-shadow-md);
@@ -527,14 +527,43 @@ const RefreshBtn = styled.button`
   &:hover {
     opacity: 0.9;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const TableContainer = styled.div`
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: 0.75rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   box-shadow: var(--nb-shadow-md);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const DataTable = styled.table`
@@ -553,11 +582,9 @@ const DataTable = styled.table`
   th {
     color: var(--nb-ink);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     font-size: 0.75rem;
     white-space: nowrap;
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   td {
@@ -570,7 +597,7 @@ const DataTable = styled.table`
   }
 
   tr:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
@@ -579,13 +606,13 @@ const FilterSelect = styled.select`
   border-radius: 6px;
   padding: 3px 6px;
   font-size: 0.75rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   cursor: pointer;
 `;
 
 const SubRow = styled.tr`
-  background-color: #f9fafb;
+  background: rgba(255, 255, 255, 0.14);
   font-size: 0.8rem;
 
   td {
@@ -610,7 +637,7 @@ const PaymentMode = styled.span`
   border-radius: 12px;
   font-size: 0.75rem;
   font-weight: 600;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: ${(props) =>
     props.mode === "Cash" ||
     props.mode === "upi" ||
@@ -675,7 +702,7 @@ const ErrorMessage = styled.div`
   padding: 2rem;
   text-align: center;
   color: var(--nb-orange);
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   border: 1px solid var(--nb-border);
 `;
@@ -688,7 +715,7 @@ const EmptyState = styled.div`
   gap: 1rem;
   padding: 3rem;
   text-align: center;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   box-shadow: var(--nb-shadow-md);
   color: var(--nb-ink);
@@ -703,6 +730,14 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   padding: 1rem;
+
+  /* pop-up backdrop */
+  background: rgba(20, 30, 50, 0.45);
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const DetailModal = styled.div`
@@ -713,6 +748,16 @@ const DetailModal = styled.div`
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const ModalHeader = styled.div`
@@ -758,7 +803,7 @@ const DetailRow = styled.div`
 const DetailLabel = styled.span`
   font-size: 0.8rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--nb-text-secondary);
   min-width: 120px;
   text-transform: capitalize;
 `;
@@ -776,6 +821,13 @@ const BillsSection = styled.div`
   border-top: 1px solid var(--nb-border);
   padding-top: 1rem;
   margin-bottom: 1rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const BillVerifyRow = styled.div`
@@ -796,13 +848,13 @@ const BillInfo = styled.div`
   color: var(--nb-ink);
 
   span {
-    color: #6b7280;
+    color: var(--nb-text-secondary);
   }
 `;
 
 const SavedRemark = styled.div`
   font-size: 0.78rem;
-  color: #6b7280;
+  color: var(--nb-text-secondary);
   font-style: italic;
 `;
 
@@ -849,7 +901,7 @@ const ZoomHint = styled.div`
 
 const NoSS = styled.p`
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: var(--nb-text-secondary);
   text-align: center;
   padding: 1rem 0;
   border-top: 1px solid var(--nb-border);
@@ -865,6 +917,13 @@ const ZoomOverlay = styled.div`
   justify-content: center;
   padding: 2rem;
   cursor: zoom-out;
+
+  /* pop-up backdrop */
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const ZoomedImage = styled.img`
@@ -887,6 +946,28 @@ const ClearFiltersBtn = styled.button`
   cursor: pointer;
   &:hover {
     background: var(--nb-muted);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 

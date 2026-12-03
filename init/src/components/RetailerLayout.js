@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import styled from "styled-components";
+import { AppShell } from "./Layout";
 import {
   FaTachometerAlt,
   FaFileInvoiceDollar,
@@ -22,7 +23,7 @@ const RetailerLayout = ({ children }) => {
   };
 
   return (
-    <Container>
+    <Shell>
       <Sidebar>
         <LogoContainer>
           <h2>Laxmi Lube Private Limited</h2>
@@ -39,21 +40,21 @@ const RetailerLayout = ({ children }) => {
           {/* Billing & Payments */}
           <NavItem active={location.pathname === "/retailer/billing"}>
             <FaFileInvoiceDollar />
-            <span>Billing & Payments</span>
+            <span>Billing and payments</span>
             <Link to="/retailer/billing" />
           </NavItem>
 
           {/* Collection History */}
           <NavItem active={location.pathname === "/retailer/collections"}>
             <FaMoneyBillWave />
-            <span>Collection History</span>
+            <span>Collection history</span>
             <Link to="/retailer/collections" />
           </NavItem>
 
           {/* Orders */}
           <NavItem active={location.pathname === "/retailer/orders"}>
             <FaShoppingCart />
-            <span>My Orders</span>
+            <span>My orders</span>
             <Link to="/retailer/orders" />
           </NavItem>
 
@@ -74,12 +75,12 @@ const RetailerLayout = ({ children }) => {
           {/* Logout */}
           <NavItem onClick={handleLogout}>
             <FaSignOutAlt />
-            <span>Logout</span>
+            <span>Log out</span>
           </NavItem>
         </NavMenu>
         <UserProfile>
           <img
-            src={`https://ui-avatars.com/api/?name=${user?.name || "Retailer"}&background=1f5eff&color=ffffff`}
+            src={`https://ui-avatars.com/api/?name=${user?.name || "Retailer"}&background=14284b&color=ffffff`}
             alt="User"
           />
           <div>
@@ -89,22 +90,22 @@ const RetailerLayout = ({ children }) => {
         </UserProfile>
       </Sidebar>
       <MainContent>{children}</MainContent>
-    </Container>
+    </Shell>
   );
 };
 
 // Styled Components
-const Container = styled.div`
-  display: flex;
-  min-height: 100vh;
-  background: var(--nb-white);
+const Shell = styled(AppShell)`
+  @media (max-width: 768px) {
+    flex-direction: row;
+  }
 `;
 
+
 const Sidebar = styled.div`
-  width: 280px;
-  background-color: var(--nb-white);
+  width: 248px;
+  flex: none;
   border-right: 1px solid var(--nb-border);
-  box-shadow: var(--nb-shadow-md);
   display: flex;
   flex-direction: column;
   z-index: 10;
@@ -128,7 +129,7 @@ const LogoContainer = styled.div`
     color: var(--nb-ink);
     margin: 0 0 0.5rem 0;
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   @media (max-width: 768px) {
@@ -139,16 +140,8 @@ const LogoContainer = styled.div`
 `;
 
 const RoleBadge = styled.div`
-  display: inline-block;
-  background: var(--nb-orange);
-  color: var(--nb-white);
-  padding: 0.35rem 0.75rem;
-  border-radius: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  border: 1px solid var(--nb-border);
+  color: var(--nb-text-secondary);
+  font-size: 0.8rem;
 
   @media (max-width: 768px) {
     display: none;
@@ -157,14 +150,16 @@ const RoleBadge = styled.div`
 
 const NavMenu = styled.ul`
   list-style: none;
-  padding: 20px 0;
+  padding: 12px;
   margin: 0;
   flex-grow: 1;
 `;
 
 const NavItem = styled.li`
   position: relative;
-  padding: 12px 25px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   color: ${(props) => (props.active ? "var(--nb-white)" : "var(--nb-ink)")};
@@ -172,8 +167,6 @@ const NavItem = styled.li`
   transition:
     background-color var(--nb-transition),
     color var(--nb-transition);
-  border-left: 4px solid
-    ${(props) => (props.active ? "var(--nb-orange)" : "transparent")};
   background-color: ${(props) =>
     props.active ? "var(--nb-blue)" : "transparent"};
 
@@ -204,12 +197,8 @@ const NavItem = styled.li`
   }
 
   &:hover {
-    background-color: var(--nb-muted);
-    color: var(--nb-ink);
-
-    svg {
-      color: var(--nb-ink);
-    }
+    background-color: ${(props) =>
+      props.active ? "var(--nb-blue-medium)" : "var(--nb-muted)"};
   }
 `;
 
@@ -219,7 +208,6 @@ const UserProfile = styled.div`
   padding: 20px;
   border-top: 1px solid var(--nb-border);
   margin-top: auto;
-  background: var(--nb-muted);
 
   img {
     width: 40px;
@@ -250,8 +238,8 @@ const UserRole = styled.div`
 
 const MainContent = styled.div`
   flex: 1;
-  background-color: var(--nb-white);
-  padding: 30px;
+  min-width: 0;
+  padding: 32px;
   overflow-x: hidden;
 
   @media (max-width: 768px) {
@@ -259,7 +247,7 @@ const MainContent = styled.div`
   }
 
   @media (min-width: 1200px) {
-    padding: 40px;
+    padding: 32px;
   }
 `;
 

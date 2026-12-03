@@ -376,7 +376,7 @@ const ActionButton = styled.button`
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background: var(--nb-cream);
+  background: var(--nb-blue);
   color: var(--nb-white);
   border: none;
   border-radius: 0.5rem;
@@ -390,10 +390,32 @@ const ActionButton = styled.button`
     transform: translateY(-2px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const OrderFormSection = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   padding: 1.5rem;
   box-shadow: var(--nb-shadow-md);
@@ -425,7 +447,7 @@ const OrderItemRow = styled.div`
   gap: 1rem;
   align-items: end;
   padding: 1rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.5rem;
 
   @media (max-width: 768px) {
@@ -450,7 +472,7 @@ const Select = styled.select`
   border: 1px solid var(--nb-border);
   border-radius: 0.375rem;
   font-size: 0.9rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
 
   &:focus {
@@ -473,7 +495,7 @@ const Input = styled.input`
 
 const TotalText = styled.div`
   padding: 0.625rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.375rem;
   color: var(--nb-blue);
   font-weight: 600;
@@ -492,6 +514,28 @@ const RemoveButton = styled.button`
   &:hover {
     background: var(--nb-orange);
     color: var(--nb-white);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -514,12 +558,34 @@ const AddItemButton = styled.button`
     background: var(--nb-blue);
     color: var(--nb-white);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const OrderSummary = styled.div`
   margin-top: 1.5rem;
   padding: 1rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.5rem;
   display: flex;
   flex-direction: column;
@@ -557,6 +623,28 @@ const CancelButton = styled.button`
   &:hover {
     background: var(--nb-muted);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const SubmitButton = styled.button`
@@ -579,10 +667,32 @@ const SubmitButton = styled.button`
     opacity: 0.6;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ContentSection = styled.section`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   padding: 1.25rem;
   box-shadow: var(--nb-shadow-md);
@@ -590,6 +700,12 @@ const ContentSection = styled.section`
   @media (min-width: 768px) {
     padding: 1.5rem;
   }
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SectionHeader = styled.div`
@@ -618,6 +734,13 @@ const OrderCard = styled.div`
   &:hover {
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const OrderHeader = styled.div`
@@ -676,7 +799,7 @@ const OrderItem = styled.div`
   align-items: center;
   gap: 1rem;
   padding: 0.75rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.5rem;
 
   svg {
@@ -764,7 +887,7 @@ const ErrorMessage = styled.div`
   padding: 2rem;
   text-align: center;
   color: var(--nb-orange);
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   border: 1px solid var(--nb-border);
 `;

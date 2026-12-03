@@ -1,24 +1,11 @@
 import React, { useState, useEffect, useCallback } from "react";
 import styled, { keyframes } from "styled-components";
 import { fmtDate } from "../utils/dateFormat";
-import {
-  FaMoneyBillWave,
-  FaClipboardList,
-  FaTasks,
-  FaExclamationTriangle,
-  FaSync,
-  FaHome,
-  FaMoneyCheckAlt,
-  FaSignOutAlt,
-  FaUserCircle,
-  FaCheckCircle,
-  FaCalendarDay,
-  FaHistory,
-  FaCheckDouble,
-  FaTrophy,
-} from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { FaMoneyBillWave, FaClipboardList, FaTasks, FaExclamationTriangle, FaSync, FaMoneyCheckAlt, FaCheckCircle, FaCalendarDay, FaHistory } from "react-icons/fa";
+
+import { AppShell, AppSidebar } from "../components/Layout";
 import axios from "axios";
+import CountUp from "../components/CountUp";
 
 const API_BASE_URL = "https://backend.laxmilube.in/api";
 
@@ -34,16 +21,16 @@ const StaffDashboard = () => {
     collectionsHistory: [],
   });
 
-  const [staffInfo, setStaffInfo] = useState({
+  const [, setStaffInfo] = useState({
     name: "Loading...",
     role: "Collections",
   });
-  const [canVerifyCollections, setCanVerifyCollections] = useState(false);
+  const [, setCanVerifyCollections] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retrying, setRetrying] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const navigate = useNavigate();
+  const [, setSidebarCollapsed] = useState(false);
+  
 
   const fetchUserInfo = useCallback(async () => {
     try {
@@ -122,10 +109,7 @@ const StaffDashboard = () => {
     fetchDashboardData();
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token"); // Remove the authentication token
-    navigate("/login"); // Redirect to the login page
-  };
+  
 
   const formatDate = fmtDate;
 
@@ -138,78 +122,8 @@ const StaffDashboard = () => {
     );
 
   return (
-    <DashboardLayout>
-      <Sidebar collapsed={sidebarCollapsed}>
-        <SidebarHeader>
-          <Logo>BillTrack</Logo>
-        </SidebarHeader>
-        <UserProfile>
-          <UserAvatar>
-            <FaUserCircle size={sidebarCollapsed ? 24 : 32} />
-          </UserAvatar>
-          {
-            <UserInfo>
-              <UserName>{staffInfo.name}</UserName>
-              <UserRole>DSR</UserRole>
-            </UserInfo>
-          }
-        </UserProfile>
-        <NavMenu>
-          <NavItem active onClick={() => navigate("/staff")}>
-            <NavIcon>
-              <FaHome />
-            </NavIcon>
-            {
-              <>
-                <NavText>Dashboard</NavText>
-                <NavCheckmark>☑</NavCheckmark>
-              </>
-            }
-          </NavItem>
-          <NavItem onClick={() => navigate("/staff/order-create")}>
-            <NavIcon>
-              <FaMoneyBillWave />
-            </NavIcon>
-            {<NavText>Order Create</NavText>}
-          </NavItem>
-
-          <NavItem onClick={() => navigate("/staff/bill-assigned-today")}>
-            <NavIcon>
-              <FaMoneyCheckAlt />
-            </NavIcon>
-            {<NavText>Bills Assigned Today</NavText>}
-          </NavItem>
-
-          <NavItem onClick={() => navigate("/staff/collections-history")}>
-            <NavIcon>
-              <FaMoneyCheckAlt />
-            </NavIcon>
-            {<NavText>Collection History</NavText>}
-          </NavItem>
-
-          <NavItem onClick={() => navigate("/staff/rewards")}>
-            <NavIcon>
-              <FaTrophy />
-            </NavIcon>
-            {<NavText>My Rewards</NavText>}
-          </NavItem>
-
-          {canVerifyCollections && (
-            <NavItem onClick={() => navigate("/staff/verify-collections")}>
-              <NavIcon>
-                <FaCheckDouble />
-              </NavIcon>
-              {<NavText>Verify Collections</NavText>}
-            </NavItem>
-          )}
-        </NavMenu>
-        <LogoutButton onClick={handleLogout}>
-          <NavIcon>
-            <FaSignOutAlt />
-          </NavIcon>
-          {!sidebarCollapsed && <NavText>Logout</NavText>}
-        </LogoutButton>
-      </Sidebar>
+    <AppShell>
+      <AppSidebar />
 
       <MainContent>
         <TopBar>
@@ -240,9 +154,9 @@ const StaffDashboard = () => {
                   </StatIcon>
                   <StatInfo>
                     <StatTitle>Total Bill Amount</StatTitle>
-                    <StatValue>
+                    <StatValue><CountUp>
                       ₹{(dashboardData.totalBillAmount || 0).toLocaleString()}
-                    </StatValue>
+                    </CountUp></StatValue>
                   </StatInfo>
                 </StatCard>
 
@@ -252,12 +166,12 @@ const StaffDashboard = () => {
                   </StatIcon>
                   <StatInfo>
                     <StatTitle>Collected Today</StatTitle>
-                    <StatValue>
+                    <StatValue><CountUp>
                       ₹
                       {(
                         dashboardData.totalCollectedToday || 0
                       ).toLocaleString()}
-                    </StatValue>
+                    </CountUp></StatValue>
                   </StatInfo>
                 </StatCard>
 
@@ -267,7 +181,7 @@ const StaffDashboard = () => {
                   </StatIcon>
                   <StatInfo>
                     <StatTitle>Bills With Due</StatTitle>
-                    <StatValue>{dashboardData.totalBillsWithDue}</StatValue>
+                    <StatValue><CountUp>{dashboardData.totalBillsWithDue}</CountUp></StatValue>
                   </StatInfo>
                 </StatCard>
 
@@ -277,7 +191,7 @@ const StaffDashboard = () => {
                   </StatIcon>
                   <StatInfo>
                     <StatTitle>Completed Bills</StatTitle>
-                    <StatValue>{dashboardData.totalCompletedBills}</StatValue>
+                    <StatValue><CountUp>{dashboardData.totalCompletedBills}</CountUp></StatValue>
                   </StatInfo>
                 </StatCard>
               </StatsContainer>
@@ -365,7 +279,7 @@ const StaffDashboard = () => {
           )}
         </ContentArea>
       </MainContent>
-    </DashboardLayout>
+    </AppShell>
   );
 };
 const CollectionsList = styled.div`
@@ -378,13 +292,13 @@ const CollectionItem = styled.div`
   display: flex;
   flex-direction: column;
   padding: 12px;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 6px;
   transition: all 0.3s;
   gap: 8px;
 
   &:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   @media (min-width: 480px) {
@@ -398,13 +312,13 @@ const HistoryItem = styled.div`
   display: flex;
   flex-direction: column;
   padding: 12px;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 6px;
   transition: all 0.3s;
   gap: 8px;
 
   &:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   @media (min-width: 480px) {
@@ -460,11 +374,6 @@ const HistoryList = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
-`;
-const NavCheckmark = styled.span`
-  margin-left: auto;
-  font-size: 0.9rem;
-  color: ${(props) => (props.active ? "var(--nb-blue)" : "var(--nb-ink)")};
 `;
 
 const HistoryIcon = styled.div`
@@ -540,144 +449,12 @@ const spin = keyframes`
   100% { transform: rotate(360deg); }
 `;
 
-const DashboardLayout = styled.div`
-  display: flex;
-  min-height: 100vh;
-  background-color: var(--nb-muted);
-  flex-direction: column;
-
-  @media (min-width: 768px) {
-    flex-direction: row;
-  }
-`;
-const Sidebar = styled.div`
-  width: 100%;
-  background-color: var(--nb-white);
-  box-shadow: var(--nb-shadow-md);
-  transition: all 0.3s ease;
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  height: auto;
-
-  /* Remove overflow: hidden and max-height constraints for mobile */
-  @media (max-width: 767px) {
-    height: auto;
-    overflow: visible;
-    max-height: none;
-  }
-
-  @media (min-width: 768px) {
-    width: ${(props) => (props.collapsed ? "80px" : "250px")};
-    height: 100vh;
-    max-height: 100vh;
-    overflow-y: auto;
-  }
-`;
-const SidebarHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 20px;
-  height: 70px;
-  border-bottom: 1px solid var(--nb-border);
-`;
-
-const Logo = styled.div`
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--nb-blue);
-  white-space: nowrap;
-`;
-
-const UserProfile = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid var(--nb-border);
-`;
-
-const UserAvatar = styled.div`
-  color: var(--nb-blue);
-  margin-right: ${(props) => (props.collapsed ? "0" : "15px")};
-`;
-
-const UserInfo = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-const UserName = styled.div`
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--nb-ink);
-`;
-
-const UserRole = styled.div`
-  font-size: 0.75rem;
-  color: var(--nb-ink);
-`;
-
-const NavMenu = styled.div`
-  flex: 1;
-  padding: 20px 0;
-  overflow-y: auto;
-`;
-
-const NavItem = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: ${(props) => (props.active ? "var(--nb-blue)" : "var(--nb-ink)")};
-  background-color: ${(props) =>
-    props.active ? "var(--nb-muted)" : "transparent"};
-  cursor: pointer;
-  transition: all 0.3s;
-  white-space: nowrap;
-  overflow: hidden;
-
-  &:hover {
-    background-color: var(--nb-muted);
-    color: var(--nb-blue);
-  }
-`;
-
-const NavIcon = styled.div`
-  font-size: 1rem;
-  margin-right: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-const NavText = styled.div`
-  flex: 1;
-`;
-
-const LogoutButton = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: var(--nb-ink);
-  cursor: pointer;
-  transition: all 0.3s;
-  border-top: 1px solid var(--nb-border);
-  white-space: nowrap;
-  overflow: hidden;
-
-  &:hover {
-    color: var(--nb-orange);
-    background-color: var(--nb-muted);
-  }
-`;
-
 const MainContent = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  min-width: 0;
+  overflow-x: clip;
   width: 100%;
 
   @media (min-width: 768px) {
@@ -691,8 +468,7 @@ const TopBar = styled.div`
   align-items: center;
   padding: 0 20px;
   height: 70px;
-  background-color: var(--nb-white);
-  box-shadow: var(--nb-shadow-md);
+  border-bottom: 1px solid var(--nb-border);
 `;
 
 const PageTitle = styled.h1`
@@ -733,6 +509,28 @@ const RefreshButton = styled.button`
   .spinning {
     animation: ${spin} 1s linear infinite;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ContentArea = styled.div`
@@ -754,15 +552,28 @@ const StatsContainer = styled.div`
   @media (min-width: 768px) {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   }
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const StatCard = styled.div`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 20px;
   box-shadow: var(--nb-shadow-md);
   display: flex;
   align-items: center;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const StatIcon = styled.div`
@@ -806,17 +617,29 @@ const DashboardContent = styled.div`
 `;
 
 const MainSection = styled.div`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 20px;
   box-shadow: var(--nb-shadow-md);
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SideSection = styled.div`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 20px;
   box-shadow: var(--nb-shadow-md);
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SectionHeader = styled.div`
@@ -846,7 +669,7 @@ const ViewAllLink = styled.div`
 `;
 
 const ErrorAlert = styled.div`
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 8px;
   padding: 20px;
@@ -889,6 +712,28 @@ const RetryButton = styled.button`
     background-color: var(--nb-orange);
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const LoadingContainer = styled.div`
@@ -897,7 +742,7 @@ const LoadingContainer = styled.div`
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
 `;
 
 const Spinner = styled.div`

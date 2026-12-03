@@ -6,24 +6,23 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
 
 :root {
-  /* Modern SaaS Light Theme */
-  --nb-white: #f5f7fb; /* Main backgrounds */
-  --nb-cream: #ffffff; /* Cards, panels, sidebars */
-  --nb-muted: #f3f4f6; /* Secondary backgrounds */
-  --nb-blue: #0072bc; /* Accent - Buttons, interactive elements */
-  --nb-blue-light: #fff0e6; /* Lighter accents (orange tint) */
-  --nb-blue-medium: #0072bc; /* Hover states */
-  --nb-orange: #0072bc; /* Keep as accent or error */
-  --nb-ink: #1f2937; /* Primary text */
-  --nb-text-secondary: #6b7280; /* Secondary text */
-  --nb-border: #e5e7eb; /* Soft Borders */
+  /* Laxmi Lube: navy and gold, taken from the logo */
+  --nb-white: #faf7f0; /* Light ivory: inputs, subtle fills, text on navy */
+  --nb-cream: #fffdf8; /* Cards and panels */
+  --nb-muted: #f3eee2; /* Secondary backgrounds */
+  --nb-blue: #14284b; /* Navy: buttons, selection */
+  --nb-blue-light: #f6ead0; /* Gold tint */
+  --nb-blue-medium: #22406f; /* Hover */
+  --nb-orange: #14284b;
+  --nb-gold: #c8962c; /* Highlights and progress only, not small text */
+  --nb-ink: #1b2233;
+  --nb-text-secondary: #5f6370;
+  --nb-border: rgba(20, 40, 75, 0.12);
 
   /* Soft Shadows */
   --nb-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --nb-shadow-md:
-    0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
-  --nb-shadow-lg:
-    0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  --nb-shadow-md: 0 1px 3px rgba(60, 42, 8, 0.07);
+  --nb-shadow-lg: 0 8px 24px rgba(60, 42, 8, 0.1);
 
   /* Modern Border Radius */
   --nb-radius-sm: 8px;
@@ -55,3 +54,94 @@ body {
   color: var(--nb-ink);
   min-height: 100vh;
 }
+
+body {
+  background: #ecd9ae url("./image/app-bg.svg") center / cover fixed no-repeat;
+}
+
+/* Line icons sit on the text baseline at the text's size */
+svg[stroke="currentColor"] {
+  vertical-align: -0.125em;
+}
+
+/* One table style on every page */
+.app-content table { background: transparent !important; border-collapse: collapse; }
+.app-content thead, .app-content thead tr { background: transparent !important; }
+.app-content th {
+  background: transparent !important;
+  color: var(--nb-text-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 14px 16px !important;
+  border: none !important;
+  border-bottom: 1px solid var(--nb-border) !important;
+}
+.app-content td {
+  padding: 16px !important;
+  border: none !important;
+  border-bottom: 1px solid var(--nb-border) !important;
+}
+.app-content tbody tr { background: transparent !important; }
+.app-content tbody tr:hover { background: rgba(255, 255, 255, 0.55) !important; }
+.app-content select,
+.app-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.65);
+}
+
+/* Cards slide up when a page opens, one after another */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.app-content *:nth-child(2) { animation-delay: 60ms; }
+.app-content *:nth-child(3) { animation-delay: 120ms; }
+.app-content *:nth-child(4) { animation-delay: 180ms; }
+.app-content *:nth-child(5) { animation-delay: 240ms; }
+.app-content *:nth-child(n + 6) { animation-delay: 300ms; }
+@media (prefers-reduced-motion: reduce) {
+  .app-content * { animation: none !important; }
+}
+
+/* rows and cells let the card behind them show */
+.app-content tbody td { background: transparent !important; }
+
+/* Text slides in: page titles, the lines under them, the header, sidebar and login */
+@keyframes text-in {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: none; }
+}
+.app-content :is(h1, h2, h3, h4, p),
+header strong,
+header span,
+aside li,
+form h2,
+h2 ~ form label {
+  animation: text-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.app-content :is(p, h3, h4) { animation-delay: 100ms; }
+/* table rows follow one another */
+.app-content tbody tr { animation: text-in 0.4s ease-out backwards; }
+.app-content tbody tr:nth-child(n) { animation-delay: 300ms; }
+.app-content tbody tr:nth-child(-n + 4) { animation-delay: 220ms; }
+.app-content tbody tr:nth-child(-n + 2) { animation-delay: 140ms; }
+aside li:nth-child(n + 3) { animation-delay: 80ms; }
+aside li:nth-child(n + 8) { animation-delay: 160ms; }
+@media (prefers-reduced-motion: reduce) {
+  .app-content *, header strong, header span, aside li, form h2, form label {
+    animation: none !important;
+  }
+}
+
+/* Fields, filters and search boxes are see-through too */
+.app-content select,
+.app-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.app-content textarea,
+header form {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+/* a field inside a search box does not draw a second box */
+.app-content :is(div, label):has(> svg) > input:not(#_):not([type="checkbox"]) {
+  background-color: transparent !important;
+}
+.app-content select option { background: #fffdf8; }

@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const userSchema = new mongoose.Schema({
   name: String,
   email: { type: String, unique: true },
+  photo: { type: String, default: "" }, // uploads/users/<file>
   password: String,
   role: {
     type: String,

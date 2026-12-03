@@ -136,13 +136,13 @@ const Table = styled.table`
   }
 
   th {
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
     font-weight: 600;
     color: var(--nb-text-secondary);
   }
 
   tbody tr:hover {
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 

@@ -456,7 +456,7 @@ const Header = styled.header`
     justify-content: space-between;
     align-items: center;
     h1 {
-      font-size: 1.8rem;
+      font-size: 1.5rem;
     }
   }
 `;
@@ -471,7 +471,7 @@ const HeaderActions = styled.div`
 const SearchBox = styled.div`
   display: flex;
   align-items: center;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   box-shadow: var(--nb-shadow-md);
@@ -494,7 +494,7 @@ const FilterSelect = styled.select`
   border: 1px solid var(--nb-border);
   border-radius: 8px;
   font-size: 0.85rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   cursor: pointer;
   outline: none;
@@ -516,13 +516,41 @@ const AddBtn = styled.button`
   &:hover {
     opacity: 0.9;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const TableWrap = styled.div`
   overflow-x: auto;
   border-radius: 0.75rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   box-shadow: var(--nb-shadow-md);
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const Table = styled.table`
@@ -540,11 +568,9 @@ const Table = styled.table`
 
   th {
     font-weight: 600;
-    text-transform: uppercase;
     font-size: 0.72rem;
-    letter-spacing: 0.5px;
     color: var(--nb-ink);
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
     white-space: nowrap;
   }
 
@@ -556,7 +582,7 @@ const Table = styled.table`
     border-bottom: none;
   }
   tr:hover {
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
@@ -566,7 +592,7 @@ const BillNum = styled.span`
 `;
 
 const Muted = styled.span`
-  color: #9ca3af;
+  color: var(--nb-text-secondary);
 `;
 
 const Badge = styled.span`
@@ -604,6 +630,28 @@ const AdjustBtn = styled.button`
   &:hover {
     background: var(--nb-muted);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const DeleteBtn = styled.button`
@@ -617,6 +665,28 @@ const DeleteBtn = styled.button`
 
   &:hover {
     background: #fee2e2;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -654,7 +724,7 @@ const ErrorMsg = styled.div`
   padding: 2rem;
   text-align: center;
   color: var(--nb-orange);
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
 `;
 
@@ -665,7 +735,7 @@ const EmptyState = styled.div`
   gap: 1rem;
   padding: 3rem;
   text-align: center;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   box-shadow: var(--nb-shadow-md);
   color: var(--nb-ink);
@@ -680,6 +750,14 @@ const Overlay = styled.div`
   align-items: center;
   justify-content: center;
   padding: 1rem;
+
+  /* pop-up backdrop */
+  background: rgba(20, 30, 50, 0.45);
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const Modal = styled.div`
@@ -690,6 +768,16 @@ const Modal = styled.div`
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const ModalHeader = styled.div`
@@ -729,7 +817,7 @@ const Field = styled.div`
   label {
     font-size: 0.8rem;
     font-weight: 600;
-    color: #374151;
+    color: var(--nb-text-secondary);
   }
 
   input,
@@ -776,6 +864,28 @@ const GhostBtn = styled.button`
   &:hover {
     background: var(--nb-muted);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const SaveBtn = styled.button`
@@ -794,10 +904,32 @@ const SaveBtn = styled.button`
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const AdjustSummary = styled.div`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
@@ -833,7 +965,7 @@ const BillNotFound = styled.div`
   p {
     margin: 0.25rem 0 0;
     font-size: 0.82rem;
-    color: #6b7280;
+    color: var(--nb-text-secondary);
   }
   strong {
     font-size: 0.875rem;
@@ -873,7 +1005,7 @@ const BillDetailRow = styled.div`
     border-bottom: none;
   }
   span {
-    color: #6b7280;
+    color: var(--nb-text-secondary);
   }
 `;
 

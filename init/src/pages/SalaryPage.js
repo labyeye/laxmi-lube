@@ -255,7 +255,7 @@ const SalaryPage = () => {
               setShowForm(!showForm);
             }}
           >
-            {showForm ? "✕ Close" : "+ Add Salary"}
+            {showForm ? "Close" : "Add salary"}
           </AddButton>
         </Header>
 
@@ -524,7 +524,7 @@ const Header = styled.div`
 `;
 
 const Title = styled.h1`
-  font-size: 28px;
+  font-size: 1.5rem;
   color: var(--nb-ink);
   margin: 0;
   font-weight: 600;
@@ -546,15 +546,44 @@ const AddButton = styled.button`
     transform: translateY(-2px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const FormCard = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 25px;
   margin-bottom: 25px;
   box-shadow: var(--nb-shadow-md);
   border: 1px solid var(--nb-border);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const FormTitle = styled.h2`
@@ -603,7 +632,7 @@ const Select = styled.select`
   border: 1px solid var(--nb-border);
   border-radius: 4px;
   font-size: 14px;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
   transition: border-color 0.3s;
 
@@ -614,16 +643,16 @@ const Select = styled.select`
 `;
 
 const ReadOnlyInput = styled(Input)`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-orange);
   font-weight: 600;
   cursor: not-allowed;
 `;
 
 const NetSalaryInput = styled(Input)`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-blue);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 16px;
   cursor: not-allowed;
 `;
@@ -644,7 +673,7 @@ const TextArea = styled.textarea`
 `;
 
 const AdvanceList = styled.div`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-orange);
   border-radius: 6px;
   padding: 15px;
@@ -698,6 +727,28 @@ const SubmitButton = styled.button`
     transform: translateY(-2px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const CancelButton = styled.button`
@@ -714,15 +765,44 @@ const CancelButton = styled.button`
   &:hover {
     background: var(--nb-ink);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const TableCard = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 25px;
   box-shadow: var(--nb-shadow-md);
   border: 1px solid var(--nb-border);
   overflow-x: auto;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const TableTitle = styled.h2`
@@ -739,7 +819,7 @@ const Table = styled.table`
 `;
 
 const Th = styled.th`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   padding: 12px;
   text-align: left;
   font-weight: 600;
@@ -778,6 +858,28 @@ const ActionButton = styled.button`
   &:hover {
     background: var(--nb-blue);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const DeleteButton = styled.button`
@@ -792,6 +894,28 @@ const DeleteButton = styled.button`
 
   &:hover {
     background: var(--nb-orange);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 

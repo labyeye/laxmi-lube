@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import axios from "axios";
 import Layout from "../components/Layout";
+import { LuSearch } from "react-icons/lu";
+import { FaWhatsapp } from "react-icons/fa";
 
 const API = "https://backend.laxmilube.in/api";
 const getHeaders = () => ({
@@ -28,7 +30,7 @@ const STATUS_META = {
     label: "Not Received",
     dot: "#ef4444",
   },
-  sent: { ticks: "✓✓", tickColor: "#aaa", label: "Sent", dot: "#3b82f6" },
+  sent: { ticks: "✓✓", tickColor: "#aaa", label: "Sent", dot: "var(--nb-blue)" },
   pending: { ticks: "⏱", tickColor: "#aaa", label: "Pending", dot: "#f59e0b" },
   no_phone: {
     ticks: "—",
@@ -243,7 +245,7 @@ export default function WhatsAppLogsPage() {
           </WaHeader>
 
           <SearchBar>
-            <SearchIcon>🔍</SearchIcon>
+            <SearchIcon><LuSearch /></SearchIcon>
             <SearchInput
               placeholder="Search retailer…"
               value={search}
@@ -306,7 +308,7 @@ export default function WhatsAppLogsPage() {
         <RightPanel>
           {!activeContact ? (
             <EmptyChat>
-              <EmptyChatIcon>💬</EmptyChatIcon>
+              <EmptyChatIcon><FaWhatsapp /></EmptyChatIcon>
               <EmptyChatTitle>WhatsApp Receipt Logs</EmptyChatTitle>
               <EmptyChatSub>
                 Select a retailer to view message history
@@ -346,8 +348,8 @@ export default function WhatsAppLogsPage() {
                       <Bubble>
                         <BubbleHeader>
                           {isGroup
-                            ? `📦 Group Receipt — ${msg.bills.length} Bills`
-                            : `📄 Receipt — Bill #${msg.billNumber}`}
+                            ? `Group Receipt — ${msg.bills.length} Bills`
+                            : `Receipt — Bill #${msg.billNumber}`}
                         </BubbleHeader>
                         <BubbleBody>
                           {isGroup ? (
@@ -387,8 +389,8 @@ export default function WhatsAppLogsPage() {
                         {msg.whatsappConfirmedAt && (
                           <ConfirmedNote status={msg.whatsappStatus}>
                             {msg.whatsappStatus === "received"
-                              ? "✅ Retailer confirmed receipt"
-                              : "❌ Retailer reported not received"}
+                              ? "Retailer confirmed receipt"
+                              : "Retailer reported not received"}
                             {" · "}
                             {fmtFull(msg.whatsappConfirmedAt)}
                           </ConfirmedNote>
@@ -441,9 +443,12 @@ const spin = keyframes`to { transform: rotate(360deg); }`;
 // ── Root layout ───────────────────────────────────────────────────────────────
 const WaRoot = styled.div`
   display: flex;
-  height: calc(100vh - 60px);
-  background: #f0f2f5;
-  overflow: hidden;
+  gap: 16px;
+  height: calc(100vh - 190px);
+  min-height: 420px;
+  @media (max-width: 768px) {
+    height: calc(100vh - 170px);
+  }
 `;
 
 // ── Left panel ────────────────────────────────────────────────────────────────
@@ -451,20 +456,26 @@ const LeftPanel = styled.div`
   width: 360px;
   min-width: 280px;
   max-width: 380px;
-  background: #fff;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #e9edef;
   @media (max-width: 640px) {
     width: 100%;
     max-width: 100%;
     display: ${(p) => (p.hide ? "none" : "flex")};
   }
+
+  /* shared glass card */
+  background: linear-gradient(160deg, rgba(255, 236, 190, 0.55), rgba(255, 250, 238, 0.62));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const WaHeader = styled.div`
-  background: #128c7e;
-  padding: 14px 16px;
+  border-bottom: 1px solid var(--nb-border);
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -472,7 +483,7 @@ const WaHeader = styled.div`
 `;
 
 const HeaderTitle = styled.h2`
-  color: #fff;
+  color: var(--nb-ink);
   font-size: 1.05rem;
   font-weight: 600;
   margin: 0;
@@ -484,11 +495,10 @@ const HeaderActions = styled.div`
 `;
 
 const FilterSelect = styled.select`
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 4px 8px;
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  border-radius: 999px;
+  padding: 6px 12px;
   font-size: 0.8rem;
   cursor: pointer;
   option {
@@ -500,9 +510,10 @@ const FilterSelect = styled.select`
 const SearchBar = styled.div`
   display: flex;
   align-items: center;
-  background: #f0f2f5;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--nb-border);
   margin: 8px 12px;
-  border-radius: 8px;
+  border-radius: 999px;
   padding: 6px 12px;
   gap: 8px;
 `;
@@ -542,11 +553,11 @@ const ContactItem = styled.div`
   gap: 12px;
   padding: 12px 16px;
   cursor: pointer;
-  border-bottom: 1px solid #f0f2f5;
-  background: ${(p) => (p.active ? "#e8f5e9" : "transparent")};
+  border-bottom: 1px solid var(--nb-border);
+  background: ${(p) => (p.active ? "rgba(255, 255, 255, 0.55)" : "transparent")};
   transition: background 0.15s;
   &:hover {
-    background: ${(p) => (p.active ? "#e8f5e9" : "#f5f6f6")};
+    background: ${(p) => (p.active ? "rgba(255, 255, 255, 0.55)" : "rgba(255, 255, 255, 0.3)")};
   }
 `;
 
@@ -554,7 +565,7 @@ const Avatar = styled.div`
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #25d366, #128c7e);
+  background: var(--nb-blue);
   color: #fff;
   display: flex;
   align-items: center;
@@ -641,6 +652,13 @@ const RightPanel = styled.div`
   flex-direction: column;
   position: relative;
   overflow: hidden;
+
+  /* shared glass card */
+  background: linear-gradient(160deg, rgba(255, 236, 190, 0.55), rgba(255, 250, 238, 0.62));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const EmptyChat = styled.div`
@@ -651,7 +669,6 @@ const EmptyChat = styled.div`
   justify-content: center;
   gap: 12px;
   color: #667781;
-  background: #f0f2f5;
 `;
 
 const EmptyChatIcon = styled.div`
@@ -668,12 +685,12 @@ const EmptyChatSub = styled.p`
 `;
 
 const ChatHeader = styled.div`
-  background: #f0f2f5;
+  background: rgba(255, 255, 255, 0.2);
   padding: 10px 16px;
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #e9edef;
+  border-bottom: 1px solid var(--nb-border);
   min-height: 56px;
   z-index: 2;
 `;
@@ -682,7 +699,7 @@ const ChatAvatar = styled.div`
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #25d366, #128c7e);
+  background: var(--nb-blue);
   color: #fff;
   display: flex;
   align-items: center;
@@ -707,12 +724,13 @@ const ChatSub = styled.div`
 const MsgCount = styled.div`
   font-size: 0.75rem;
   color: #667781;
-  background: #e9edef;
+  background: rgba(255, 255, 255, 0.5);
   padding: 2px 8px;
   border-radius: 10px;
 `;
 
 const WaWallpaper = styled.div`
+  display: none;
   position: absolute;
   inset: 0;
   background-color: #eae6df;
@@ -745,11 +763,11 @@ const BubbleWrap = styled.div`
 `;
 
 const Bubble = styled.div`
-  background: #dcf8c6;
+  background: rgba(255, 255, 255, 0.7);
   border-radius: 12px 0 12px 12px;
   max-width: 460px;
   width: 100%;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 14px rgba(120, 82, 12, 0.12);
   padding: 10px 12px 6px;
   position: relative;
 `;
@@ -757,7 +775,7 @@ const Bubble = styled.div`
 const BubbleHeader = styled.div`
   font-size: 0.82rem;
   font-weight: 700;
-  color: #128c7e;
+  color: var(--nb-blue);
   margin-bottom: 8px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 6px;
@@ -858,14 +876,36 @@ const ResendBtn = styled.button`
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ChatLegend = styled.div`
   display: flex;
   gap: 16px;
   padding: 8px 16px;
-  background: #f0f2f5;
-  border-top: 1px solid #e9edef;
+  background: rgba(255, 255, 255, 0.2);
+  border-top: 1px solid var(--nb-border);
   flex-wrap: wrap;
   z-index: 2;
 `;
@@ -896,7 +936,7 @@ const Spinner = styled.div`
   width: 28px;
   height: 28px;
   border: 3px solid #e9edef;
-  border-top-color: #128c7e;
+  border-top-color: var(--nb-blue);
   border-radius: 50%;
   animation: ${spin} 0.7s linear infinite;
 `;

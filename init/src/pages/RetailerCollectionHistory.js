@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import RetailerLayout from "../components/RetailerLayout";
 import { fmtDate } from "../utils/dateFormat";
 import { FaMoneyBillWave, FaCalendarAlt, FaUser } from "react-icons/fa";
+import CountUp from "../components/CountUp";
 
 const RetailerCollectionHistory = () => {
   const [collections, setCollections] = useState([]);
@@ -105,7 +106,7 @@ const RetailerCollectionHistory = () => {
             </div>
             <div className="content">
               <h3>Total Collected</h3>
-              <p>₹{totalCollected.toFixed(2)}</p>
+              <p><CountUp>₹{totalCollected.toFixed(2)}</CountUp></p>
             </div>
           </SummaryCard>
           <SummaryCard color="var(--nb-blue)">
@@ -114,7 +115,7 @@ const RetailerCollectionHistory = () => {
             </div>
             <div className="content">
               <h3>Total Collections</h3>
-              <p>{totalCollections}</p>
+              <p><CountUp>{totalCollections}</CountUp></p>
             </div>
           </SummaryCard>
         </SummaryGrid>
@@ -258,7 +259,7 @@ const SummaryGrid = styled.div`
 `;
 
 const SummaryCard = styled.div`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   padding: 1.25rem;
   box-shadow: var(--nb-shadow-md);
@@ -294,7 +295,7 @@ const SummaryCard = styled.div`
       color: var(--nb-ink);
       font-size: 1.5rem;
       margin: 0;
-      font-weight: 700;
+      font-weight: 600;
     }
   }
 `;
@@ -304,6 +305,13 @@ const FilterSection = styled.div`
   gap: 0.75rem;
   margin-bottom: 1.5rem;
   flex-wrap: wrap;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const FilterButton = styled.button`
@@ -325,7 +333,7 @@ const FilterButton = styled.button`
 `;
 
 const ContentSection = styled.section`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   padding: 1.25rem;
   box-shadow: var(--nb-shadow-md);
@@ -334,12 +342,25 @@ const ContentSection = styled.section`
   @media (min-width: 768px) {
     padding: 1.5rem;
   }
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const TableContainer = styled.div`
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: 0.5rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const DataTable = styled.table`
@@ -363,11 +384,9 @@ const DataTable = styled.table`
   th {
     color: var(--nb-ink);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     font-size: 0.75rem;
     white-space: nowrap;
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
 
     @media (min-width: 768px) {
       font-size: 0.8rem;
@@ -384,7 +403,7 @@ const DataTable = styled.table`
   }
 
   tr:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   @media (max-width: 767px) {
@@ -436,7 +455,7 @@ const StaffBadge = styled.div`
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-blue);
   padding: 0.35rem 0.75rem;
   border-radius: 1rem;
@@ -484,7 +503,7 @@ const ErrorMessage = styled.div`
   padding: 2rem;
   text-align: center;
   color: var(--nb-orange);
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   border: 1px solid var(--nb-border);
 `;

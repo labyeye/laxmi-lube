@@ -246,6 +246,28 @@ const ExportButton = styled.button`
     background-color: ${(props) =>
       props.disabled ? "var(--nb-border)" : "var(--nb-blue)"};
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 const DateRangeContainer = styled.div`
   display: flex;
@@ -266,7 +288,7 @@ const LoadingMessage = styled.div`
 
 const ErrorMessage = styled.div`
   color: var(--nb-orange);
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   padding: 15px;
   border-radius: 4px;
   margin: 20px 0;
@@ -278,7 +300,14 @@ const TableWrapper = styled.div`
   overflow-x: auto;
   border-radius: 8px;
   box-shadow: var(--nb-shadow-md);
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SummaryTable = styled.table`
@@ -294,7 +323,7 @@ const SummaryTable = styled.table`
   }
 
   th {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
     font-weight: 600;
     white-space: nowrap;
     position: sticky;
@@ -302,11 +331,11 @@ const SummaryTable = styled.table`
   }
 
   tr:nth-child(even) {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   tr:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   @media (max-width: 768px) {
@@ -320,39 +349,39 @@ const SummaryTable = styled.table`
 `;
 
 const CashHeader = styled.th`
-  background-color: var(--nb-muted) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
   color: var(--nb-ink);
 `;
 
 const CashCell = styled.td`
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
 `;
 
 const UPIHeader = styled.th`
-  background-color: var(--nb-muted) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
   color: var(--nb-ink);
 `;
 
 const UPICell = styled.td`
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
 `;
 
 const ChequeHeader = styled.th`
-  background-color: var(--nb-white) 3 !important;
+  background: rgba(255, 255, 255, 0.14) 3 !important;
   color: var(--nb-orange);
 `;
 
 const ChequeCell = styled.td`
-  background-color: var(--nb-white) 3;
+  background: rgba(255, 255, 255, 0.14) 3;
 `;
 
 const BankHeader = styled.th`
-  background-color: var(--nb-muted) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
   color: var(--nb-ink);
 `;
 
 const BankCell = styled.td`
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
 `;
 
 export default DSRCollectionSummary;

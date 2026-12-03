@@ -18,6 +18,7 @@ import {
   FaFileExcel,
 } from "react-icons/fa";
 import Layout from "../components/Layout";
+import CountUp from "../components/CountUp";
 
 const API_BASE = "https://backend.laxmilube.in/api/reports";
 
@@ -66,7 +67,7 @@ const REPORT_TYPES = [
     id: "retailer",
     label: "Retailer Report",
     icon: <FaStore />,
-    color: "#2563eb",
+    color: "var(--nb-blue)",
     desc: "Invoice-wise ledger for a selected retailer",
   },
   {
@@ -635,19 +636,19 @@ const RetailerReport = ({ data }) => (
 
     <SummaryGrid>
       <SummaryCard $accent="#1e293b">
-        <SummaryVal>{INR(data.summary?.totalBillAmount)}</SummaryVal>
+        <SummaryVal><CountUp>{INR(data.summary?.totalBillAmount)}</CountUp></SummaryVal>
         <SummaryLbl>Total Bill Amount</SummaryLbl>
       </SummaryCard>
       <SummaryCard $accent="#059669">
-        <SummaryVal style={{ color: "#059669" }}>
+        <SummaryVal style={{ color: "#059669" }}><CountUp>
           {INR(data.summary?.totalCollected)}
-        </SummaryVal>
+        </CountUp></SummaryVal>
         <SummaryLbl>Total Collected</SummaryLbl>
       </SummaryCard>
       <SummaryCard $accent="#dc2626">
-        <SummaryVal style={{ color: "#dc2626" }}>
+        <SummaryVal style={{ color: "#dc2626" }}><CountUp>
           {INR(data.summary?.totalDue)}
-        </SummaryVal>
+        </CountUp></SummaryVal>
         <SummaryLbl>Balance Due</SummaryLbl>
       </SummaryCard>
     </SummaryGrid>
@@ -745,29 +746,29 @@ const StaffReport = ({ data }) => (
 
     <SummaryGrid>
       <SummaryCard>
-        <SummaryVal>{data.summary?.totalAssigned || 0}</SummaryVal>
+        <SummaryVal><CountUp>{data.summary?.totalAssigned || 0}</CountUp></SummaryVal>
         <SummaryLbl>Bills Assigned</SummaryLbl>
       </SummaryCard>
       <SummaryCard $accent="#059669">
-        <SummaryVal style={{ color: "#059669" }}>
+        <SummaryVal style={{ color: "#059669" }}><CountUp>
           {INR(data.summary?.totalCollectedAmount)}
-        </SummaryVal>
+        </CountUp></SummaryVal>
         <SummaryLbl>Total Collected</SummaryLbl>
       </SummaryCard>
       <SummaryCard>
-        <SummaryVal>{INR(data.summary?.cash)}</SummaryVal>
+        <SummaryVal><CountUp>{INR(data.summary?.cash)}</CountUp></SummaryVal>
         <SummaryLbl>Cash</SummaryLbl>
       </SummaryCard>
       <SummaryCard>
-        <SummaryVal>{INR(data.summary?.upi)}</SummaryVal>
+        <SummaryVal><CountUp>{INR(data.summary?.upi)}</CountUp></SummaryVal>
         <SummaryLbl>UPI</SummaryLbl>
       </SummaryCard>
       <SummaryCard>
-        <SummaryVal>{INR(data.summary?.cheque)}</SummaryVal>
+        <SummaryVal><CountUp>{INR(data.summary?.cheque)}</CountUp></SummaryVal>
         <SummaryLbl>Cheque</SummaryLbl>
       </SummaryCard>
       <SummaryCard>
-        <SummaryVal>{INR(data.summary?.bankTransfer)}</SummaryVal>
+        <SummaryVal><CountUp>{INR(data.summary?.bankTransfer)}</CountUp></SummaryVal>
         <SummaryLbl>Bank Transfer</SummaryLbl>
       </SummaryCard>
     </SummaryGrid>
@@ -863,29 +864,29 @@ const CollectionReport = ({ data }) => (
 
     <SummaryGrid>
       <SummaryCard>
-        <SummaryVal>{data.summary?.count || 0}</SummaryVal>
+        <SummaryVal><CountUp>{data.summary?.count || 0}</CountUp></SummaryVal>
         <SummaryLbl>Total Entries</SummaryLbl>
       </SummaryCard>
       <SummaryCard $accent="#059669">
-        <SummaryVal style={{ color: "#059669" }}>
+        <SummaryVal style={{ color: "#059669" }}><CountUp>
           {INR(data.summary?.totalAmount)}
-        </SummaryVal>
+        </CountUp></SummaryVal>
         <SummaryLbl>Total Collected</SummaryLbl>
       </SummaryCard>
       <SummaryCard>
-        <SummaryVal>{INR(data.summary?.cash)}</SummaryVal>
+        <SummaryVal><CountUp>{INR(data.summary?.cash)}</CountUp></SummaryVal>
         <SummaryLbl>Cash</SummaryLbl>
       </SummaryCard>
       <SummaryCard>
-        <SummaryVal>{INR(data.summary?.upi)}</SummaryVal>
+        <SummaryVal><CountUp>{INR(data.summary?.upi)}</CountUp></SummaryVal>
         <SummaryLbl>UPI</SummaryLbl>
       </SummaryCard>
       <SummaryCard>
-        <SummaryVal>{INR(data.summary?.cheque)}</SummaryVal>
+        <SummaryVal><CountUp>{INR(data.summary?.cheque)}</CountUp></SummaryVal>
         <SummaryLbl>Cheque</SummaryLbl>
       </SummaryCard>
       <SummaryCard>
-        <SummaryVal>{INR(data.summary?.bankTransfer)}</SummaryVal>
+        <SummaryVal><CountUp>{INR(data.summary?.bankTransfer)}</CountUp></SummaryVal>
         <SummaryLbl>Bank Transfer</SummaryLbl>
       </SummaryCard>
     </SummaryGrid>
@@ -963,31 +964,31 @@ const SalaryReport = ({ data }) => (
 
     <SummaryGrid>
       <SummaryCard>
-        <SummaryVal>{INR(data.summary?.basicSalary)}</SummaryVal>
+        <SummaryVal><CountUp>{INR(data.summary?.basicSalary)}</CountUp></SummaryVal>
         <SummaryLbl>Basic Salary</SummaryLbl>
       </SummaryCard>
       <SummaryCard $accent="#dc2626">
-        <SummaryVal style={{ color: "#dc2626" }}>
+        <SummaryVal style={{ color: "#dc2626" }}><CountUp>
           {INR(data.summary?.advanceDeducted)}
-        </SummaryVal>
+        </CountUp></SummaryVal>
         <SummaryLbl>Advance Deducted</SummaryLbl>
       </SummaryCard>
       <SummaryCard $accent="#059669">
-        <SummaryVal style={{ color: "#059669" }}>
+        <SummaryVal style={{ color: "#059669" }}><CountUp>
           {INR(data.summary?.netPayable)}
-        </SummaryVal>
+        </CountUp></SummaryVal>
         <SummaryLbl>Net Payable</SummaryLbl>
       </SummaryCard>
-      <SummaryCard $accent="#2563eb">
-        <SummaryVal style={{ color: "#2563eb" }}>
+      <SummaryCard $accent="var(--nb-blue)">
+        <SummaryVal style={{ color: "var(--nb-blue)" }}><CountUp>
           {INR(data.summary?.paidAmount)}
-        </SummaryVal>
+        </CountUp></SummaryVal>
         <SummaryLbl>Paid Amount</SummaryLbl>
       </SummaryCard>
       <SummaryCard $accent="#d97706">
-        <SummaryVal style={{ color: "#d97706" }}>
+        <SummaryVal style={{ color: "#d97706" }}><CountUp>
           {INR(data.summary?.pending)}
-        </SummaryVal>
+        </CountUp></SummaryVal>
         <SummaryLbl>Pending</SummaryLbl>
       </SummaryCard>
     </SummaryGrid>
@@ -1124,14 +1125,14 @@ const PageHeader = styled.div`
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 1.6rem;
-    font-weight: 700;
+    font-size: 1.5rem;
+    font-weight: 600;
     color: var(--nb-ink);
     margin: 0 0 4px;
   }
   p {
     margin: 0;
-    color: #64748b;
+    color: var(--nb-text-secondary);
     font-size: 0.9rem;
   }
 `;
@@ -1147,7 +1148,7 @@ const PrintBtn = styled.button`
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background: #1e293b;
+  background: var(--nb-ink);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -1155,7 +1156,29 @@ const PrintBtn = styled.button`
   font-weight: 600;
   font-size: 0.9rem;
   &:hover {
-    background: #334155;
+    background: var(--nb-text-secondary);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -1173,6 +1196,28 @@ const XlsxBtn = styled.button`
   font-size: 0.9rem;
   &:hover {
     background: #15803d;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -1206,6 +1251,28 @@ const DownloadBtn = styled.button`
       transform: rotate(360deg);
     }
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const TypeGrid = styled.div`
@@ -1228,6 +1295,13 @@ const TypeCard = styled.div`
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const TypeIcon = styled.div`
@@ -1237,7 +1311,7 @@ const TypeIcon = styled.div`
 `;
 
 const TypeLabel = styled.div`
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.95rem;
   color: var(--nb-ink);
   margin-bottom: 4px;
@@ -1245,7 +1319,7 @@ const TypeLabel = styled.div`
 
 const TypeDesc = styled.div`
   font-size: 0.78rem;
-  color: #64748b;
+  color: var(--nb-text-secondary);
   line-height: 1.4;
 `;
 
@@ -1255,11 +1329,17 @@ const FilterBar = styled.div`
   flex-wrap: wrap;
   gap: 16px;
   padding: 20px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 10px;
   margin-bottom: 24px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SelectGroup = styled.div`
@@ -1277,10 +1357,8 @@ const DateGroup = styled.div`
 
 const SelectLabel = styled.label`
   font-size: 0.78rem;
-  font-weight: 700;
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-weight: 600;
+  color: var(--nb-text-secondary);
 `;
 
 const StyledSelect = styled.select`
@@ -1288,7 +1366,7 @@ const StyledSelect = styled.select`
   border: 1px solid var(--nb-border);
   border-radius: 6px;
   font-size: 0.9rem;
-  background: #f8fafc;
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   cursor: pointer;
   min-width: 200px;
@@ -1303,7 +1381,7 @@ const DateInput = styled.input`
   border: 1px solid var(--nb-border);
   border-radius: 6px;
   font-size: 0.9rem;
-  background: #f8fafc;
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   &:focus {
     outline: none;
@@ -1316,21 +1394,43 @@ const GenerateBtn = styled.button`
   align-items: center;
   gap: 8px;
   padding: 10px 24px;
-  background: #1e293b;
+  background: var(--nb-ink);
   color: #fff;
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.95rem;
   height: 40px;
   transition: background 0.2s;
   &:hover:not(:disabled) {
-    background: #334155;
+    background: var(--nb-text-secondary);
   }
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -1351,7 +1451,7 @@ const EmptyState = styled.div`
   justify-content: center;
   gap: 16px;
   padding: 80px 20px;
-  color: #94a3b8;
+  color: var(--nb-text-secondary);
   svg {
     font-size: 4rem;
     opacity: 0.4;
@@ -1362,34 +1462,39 @@ const EmptyState = styled.div`
 `;
 
 const ReportWrap = styled.div`
-  background: #fff;
-  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--nb-border);
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 /* ── Tally print styles ─────────────────────────────────────────────────── */
 const TallyHeader = styled.div`
-  background: #1e293b;
+  background: var(--nb-ink);
   padding: 24px 32px;
   text-align: center;
 `;
 const CompanyName = styled.div`
   font-size: 0.75rem;
   letter-spacing: 3px;
-  color: #94a3b8;
-  text-transform: uppercase;
+  color: var(--nb-text-secondary);
   margin-bottom: 6px;
 `;
 const EntityName = styled.div`
   font-size: 1.4rem;
-  font-weight: 800;
+  font-weight: 600;
   color: #fff;
 `;
 const EntitySub = styled.div`
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--nb-text-secondary);
   margin-top: 2px;
 `;
 const PeriodLine = styled.div`
@@ -1401,38 +1506,42 @@ const PeriodLine = styled.div`
 const SummaryGrid = styled.div`
   display: flex;
   flex-wrap: wrap;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-bottom: 1px solid var(--nb-border);
+  background: rgba(255, 255, 255, 0.14);
 `;
 const SummaryCard = styled.div`
   flex: 1;
   min-width: 140px;
   padding: 16px 20px;
-  border-right: 1px solid #e2e8f0;
+  border-right: 1px solid var(--nb-border);
   &:last-child {
     border-right: none;
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 const SummaryVal = styled.div`
   font-size: 1.1rem;
-  font-weight: 700;
-  color: #1e293b;
+  font-weight: 600;
+  color: var(--nb-ink);
 `;
 const SummaryLbl = styled.div`
   font-size: 0.72rem;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: var(--nb-text-secondary);
   margin-top: 4px;
 `;
 
 const SectionTitle = styled.div`
-  background: #e2e8f0;
+  background: var(--nb-border);
   padding: 8px 20px;
   font-size: 0.75rem;
-  font-weight: 700;
-  color: #475569;
-  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--nb-text-secondary);
   letter-spacing: 1px;
 `;
 
@@ -1444,9 +1553,9 @@ const TallyTable = styled.table`
 
 const Th = styled.th`
   padding: 10px 14px;
-  background: #334155;
-  color: #e2e8f0;
-  font-weight: 700;
+  background: var(--nb-text-secondary);
+  color: var(--nb-border);
+  font-weight: 600;
   font-size: 0.75rem;
   text-align: ${(p) => p.align || "left"};
   white-space: nowrap;
@@ -1454,8 +1563,8 @@ const Th = styled.th`
 
 const Td = styled.td`
   padding: 9px 14px;
-  color: #334155;
-  border-bottom: 1px solid #f1f5f9;
+  color: var(--nb-text-secondary);
+  border-bottom: 1px solid var(--nb-muted);
   text-align: ${(p) => p.align || "left"};
   vertical-align: top;
 `;
@@ -1465,7 +1574,7 @@ const VerifyBadge = styled.span`
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   background: ${(p) => (p.$status === "verified" ? "#dcfce7" : "#fef9c3")};
   color: ${(p) => (p.$status === "verified" ? "#166534" : "#854d0e")};
 `;
@@ -1475,7 +1584,7 @@ const StatusBadge = styled.span`
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   background: ${(p) =>
     p.$status === "Paid"
       ? "#dcfce7"

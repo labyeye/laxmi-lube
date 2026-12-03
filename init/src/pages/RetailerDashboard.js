@@ -11,6 +11,7 @@ import {
   FaCalendarAlt,
   FaStore,
 } from "react-icons/fa";
+import CountUp from "../components/CountUp";
 
 const RetailerDashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
@@ -132,10 +133,10 @@ const RetailerDashboard = () => {
                 </div>
                 <div className="metric-content">
                   <h3>Total Bill Amount</h3>
-                  <p>
+                  <p><CountUp>
                     ₹
                     {dashboardData?.financialSummary?.totalBillAmount || "0.00"}
-                  </p>
+                  </CountUp></p>
                 </div>
               </MetricCard>
 
@@ -145,10 +146,10 @@ const RetailerDashboard = () => {
                 </div>
                 <div className="metric-content">
                   <h3>Total Paid</h3>
-                  <p>
+                  <p><CountUp>
                     ₹
                     {dashboardData?.financialSummary?.totalPaidAmount || "0.00"}
-                  </p>
+                  </CountUp></p>
                 </div>
               </MetricCard>
 
@@ -158,11 +159,11 @@ const RetailerDashboard = () => {
                 </div>
                 <div className="metric-content">
                   <h3>Outstanding Balance</h3>
-                  <p>
+                  <p><CountUp>
                     ₹
                     {dashboardData?.financialSummary?.outstandingBalance ||
                       "0.00"}
-                  </p>
+                  </CountUp></p>
                 </div>
               </MetricCard>
 
@@ -172,11 +173,11 @@ const RetailerDashboard = () => {
                 </div>
                 <div className="metric-content">
                   <h3>Last Payment</h3>
-                  <p>
+                  <p><CountUp>
                     {dashboardData?.financialSummary?.lastPaymentDate
                       ? fmtDate(dashboardData.financialSummary.lastPaymentDate)
                       : "No payments yet"}
-                  </p>
+                  </CountUp></p>
                 </div>
               </MetricCard>
             </MetricsGrid>
@@ -249,7 +250,7 @@ const DashboardContainer = styled.div`
   flex: 1;
   padding: 1rem;
   overflow-x: hidden;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
 
   @media (min-width: 768px) {
     padding: 1.5rem;
@@ -288,7 +289,7 @@ const UserProfile = styled.div`
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   padding: 0.5rem 1rem;
   border-radius: 2rem;
   box-shadow: var(--nb-shadow-md);
@@ -315,20 +316,27 @@ const InfoSection = styled.div`
 `;
 
 const InfoCard = styled.div`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   padding: 1.5rem;
   box-shadow: var(--nb-shadow-md);
   display: flex;
   gap: 1.5rem;
   align-items: flex-start;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const InfoIcon = styled.div`
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -378,7 +386,7 @@ const MetricsGrid = styled.div`
 `;
 
 const MetricCard = styled.div`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   padding: 1.25rem;
   box-shadow: var(--nb-shadow-md);
@@ -424,7 +432,7 @@ const MetricCard = styled.div`
       color: var(--nb-ink);
       font-size: 1.25rem;
       margin: 0;
-      font-weight: 700;
+      font-weight: 600;
 
       @media (min-width: 768px) {
         font-size: 1.5rem;
@@ -434,7 +442,7 @@ const MetricCard = styled.div`
 `;
 
 const ContentSection = styled.section`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   padding: 1.25rem;
   box-shadow: var(--nb-shadow-md);
@@ -444,6 +452,12 @@ const ContentSection = styled.section`
   @media (min-width: 768px) {
     padding: 1.5rem;
   }
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SectionHeader = styled.div`
@@ -465,8 +479,15 @@ const TableContainer = styled.div`
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: 0.5rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   box-shadow: var(--nb-shadow-md);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const DataTable = styled.table`
@@ -490,11 +511,9 @@ const DataTable = styled.table`
   th {
     color: var(--nb-ink);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     font-size: 0.75rem;
     white-space: nowrap;
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
 
     @media (min-width: 768px) {
       font-size: 0.8rem;
@@ -512,7 +531,7 @@ const DataTable = styled.table`
   }
 
   tr:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   @media (max-width: 767px) {
@@ -610,7 +629,7 @@ const ErrorMessage = styled.div`
   padding: 2rem;
   text-align: center;
   color: var(--nb-orange);
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   border: 1px solid var(--nb-border);
   display: flex;

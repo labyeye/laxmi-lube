@@ -3,6 +3,7 @@ import styled from "styled-components";
 import axios from "axios";
 import Layout from "../components/Layout";
 import { fmtDate } from "../utils/dateFormat";
+import CountUp from "../components/CountUp";
 
 const AdvancePage = () => {
   const [advances, setAdvances] = useState([]);
@@ -202,14 +203,14 @@ const AdvancePage = () => {
               setShowForm(!showForm);
             }}
           >
-            {showForm ? "✕ Close" : "+ Add Advance"}
+            {showForm ? "Close" : "Add advance"}
           </AddButton>
         </Header>
 
         <SummaryCards>
           <SummaryCard color="var(--nb-orange)">
             <SummaryLabel>Open Advances</SummaryLabel>
-            <SummaryValue>₹ {getOpenAdvancesTotal().toFixed(2)}</SummaryValue>
+            <SummaryValue><CountUp>₹ {getOpenAdvancesTotal().toFixed(2)}</CountUp></SummaryValue>
             <SummaryCount>
               {advances.filter((adv) => adv.status === "Open").length} records
             </SummaryCount>
@@ -217,13 +218,13 @@ const AdvancePage = () => {
 
           <SummaryCard color="var(--nb-blue)">
             <SummaryLabel>Adjusted Advances</SummaryLabel>
-            <SummaryValue>
+            <SummaryValue><CountUp>
               ₹{" "}
               {advances
                 .filter((adv) => adv.status === "Adjusted")
                 .reduce((sum, adv) => sum + adv.advanceAmount, 0)
                 .toFixed(2)}
-            </SummaryValue>
+            </CountUp></SummaryValue>
             <SummaryCount>
               {advances.filter((adv) => adv.status === "Adjusted").length}{" "}
               records
@@ -232,12 +233,12 @@ const AdvancePage = () => {
 
           <SummaryCard color="var(--nb-blue)">
             <SummaryLabel>Total Advances</SummaryLabel>
-            <SummaryValue>
+            <SummaryValue><CountUp>
               ₹{" "}
               {advances
                 .reduce((sum, adv) => sum + adv.advanceAmount, 0)
                 .toFixed(2)}
-            </SummaryValue>
+            </CountUp></SummaryValue>
             <SummaryCount>{advances.length} records</SummaryCount>
           </SummaryCard>
         </SummaryCards>
@@ -455,7 +456,7 @@ const Header = styled.div`
 `;
 
 const Title = styled.h1`
-  font-size: 28px;
+  font-size: 1.5rem;
   color: var(--nb-ink);
   margin: 0;
   font-weight: 600;
@@ -477,6 +478,28 @@ const AddButton = styled.button`
     transform: translateY(-2px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const SummaryCards = styled.div`
@@ -487,25 +510,31 @@ const SummaryCards = styled.div`
 `;
 
 const SummaryCard = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 20px;
   box-shadow: var(--nb-shadow-md);
   border-left: 4px solid ${(props) => props.color};
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SummaryLabel = styled.div`
   font-size: 13px;
   color: var(--nb-ink);
   font-weight: 600;
-  text-transform: uppercase;
   margin-bottom: 8px;
 `;
 
 const SummaryValue = styled.div`
   font-size: 24px;
   color: var(--nb-ink);
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 5px;
 `;
 
@@ -515,12 +544,19 @@ const SummaryCount = styled.div`
 `;
 
 const FormCard = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 25px;
   margin-bottom: 25px;
   box-shadow: var(--nb-shadow-md);
   border: 1px solid var(--nb-border);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const FormTitle = styled.h2`
@@ -570,7 +606,7 @@ const Select = styled.select`
   border: 1px solid var(--nb-border);
   border-radius: 4px;
   font-size: 14px;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
   transition: border-color 0.3s;
 
@@ -617,6 +653,28 @@ const SubmitButton = styled.button`
     transform: translateY(-2px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const CancelButton = styled.button`
@@ -633,15 +691,44 @@ const CancelButton = styled.button`
   &:hover {
     background: var(--nb-ink);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const TableCard = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 25px;
   box-shadow: var(--nb-shadow-md);
   border: 1px solid var(--nb-border);
   overflow-x: auto;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const TableHeader = styled.div`
@@ -677,7 +764,7 @@ const FilterSelect = styled.select`
   border: 1px solid var(--nb-border);
   border-radius: 4px;
   font-size: 13px;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
 
   &:focus {
@@ -699,7 +786,7 @@ const Table = styled.table`
 `;
 
 const Th = styled.th`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   padding: 12px;
   text-align: left;
   font-weight: 600;
@@ -743,6 +830,28 @@ const ActionButton = styled.button`
     background: var(--nb-border);
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const DeleteButton = styled.button`
@@ -757,6 +866,28 @@ const DeleteButton = styled.button`
 
   &:hover {
     background: var(--nb-orange);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 

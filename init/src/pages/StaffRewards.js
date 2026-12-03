@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import styled from "styled-components";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
-import { LuArrowLeft, LuCircleCheck, LuCircleDashed, LuCircleX, LuHourglass, LuX } from "react-icons/lu";
+import { LuCircleCheck, LuCircleDashed, LuCircleX, LuHourglass, LuX } from "react-icons/lu";
 import {
   T, inr, pts, plural, shortDate, shortDateTime, monthTitle, periodLabel, REWARD_TYPES, imgUrl,
   MilestoneBar, Status, RewardPhoto, Segmented, Figure, Delta,
   PrimaryBtn, SecondaryBtn, TextBtn, SheetBackdrop, SheetBox,
 } from "../components/rewards/RewardsUI";
+import Layout from "../components/Layout";
+import CountUp from "../components/CountUp";
 
 const API = "https://backend.laxmilube.in/api/gamification";
 const auth = () => ({
@@ -18,7 +19,6 @@ const LAST_SEEN_KEY = "rewardsLastSeen";
 const BOARD_SORTS = [["pointsEarned", "Points"], ["collectionValue", "Collection"], ["orderValue", "Orders"], ["improvementPct", "Most improved"]];
 
 const StaffRewards = () => {
-  const navigate = useNavigate();
   const me = JSON.parse(localStorage.getItem("user") || "{}");
   const myId = String(me.id || me._id || "");
   const [data, setData] = useState(null);
@@ -68,9 +68,6 @@ const StaffRewards = () => {
 
   const header = (
     <Top>
-      <Back type="button" onClick={() => navigate("/staff")}>
-        <LuArrowLeft size={16} strokeWidth={1.5} aria-hidden /> Dashboard
-      </Back>
       <div>
         <H1>My rewards</H1>
         <Meta>{monthTitle()}</Meta>
@@ -80,13 +77,13 @@ const StaffRewards = () => {
 
   if (error) {
     return (
-      <Page>
+      <Layout><Page>
         {header}
         <Card><p style={{ margin: "0 0 12px" }}>{error}</p><SecondaryBtn onClick={load}>Try again</SecondaryBtn></Card>
-      </Page>
+      </Page></Layout>
     );
   }
-  if (!data) return <Page>{header}<Meta>Loading</Meta></Page>;
+  if (!data) return <Layout><Page>{header}<Meta>Loading</Meta></Page></Layout>;
 
   const s = data.settings;
   const canRedeemAtAll = s.enabled && !data.excluded && data.balance >= s.minRedeemPoints;
@@ -99,7 +96,7 @@ const StaffRewards = () => {
   };
 
   return (
-    <Page>
+    <Layout><Page>
       {header}
 
       {data.excluded && <Notice>You are not part of the rewards programme right now. Please speak to your admin</Notice>}
@@ -109,7 +106,7 @@ const StaffRewards = () => {
         <Hero>
           <div>
             <Label>Points balance</Label>
-            <Balance>{pts(data.balance)}</Balance>
+            <Balance><CountUp>{pts(data.balance)}</CountUp></Balance>
             <Meta>Worth about {inr(data.balance * s.pointValueRupees)}</Meta>
             {newPoints !== 0 && (
               <SinceVisit>
@@ -277,7 +274,7 @@ const StaffRewards = () => {
           onRedeemed={load}
         />
       )}
-    </Page>
+    </Page></Layout>
   );
 };
 
@@ -366,18 +363,16 @@ const RewardSheet = ({ reward: r, balance, canRedeemAtAll, minRedeem, onClose, o
 };
 
 // ── Styles ─────────────────────────────────────────────────────────────────
-const Page = styled.main`
+const Page = styled.div`
   max-width: 880px;
   margin: 0 auto;
   padding: 24px 16px 64px;
-  min-height: 100vh;
   box-sizing: border-box;
   color: ${T.ink};
   font-size: 14px;
   line-height: 20px;
 `;
 const Top = styled.header`display: flex; align-items: center; gap: 16px; margin-bottom: 24px;`;
-const Back = styled(SecondaryBtn)`height: 32px; padding: 0 12px 0 8px; gap: 4px; font-size: 13px;`;
 const H1 = styled.h1`margin: 0; font-size: 24px; line-height: 32px; font-weight: 500;`;
 const H2 = styled.h2`margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 500;`;
 const Meta = styled.div`color: ${T.muted}; font-size: 13px; line-height: 20px;`;
@@ -389,8 +384,16 @@ const Card = styled.div`
   box-shadow: inset 0 0 0 1px ${T.line}, 0 1px 2px rgba(0, 0, 0, 0.04);
   padding: ${(p) => (p.$flush ? "4px 0" : "20px")};
   & + & { margin-top: 12px; }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
-const Hero = styled.div`display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;`;
+const Hero = styled.div`display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+`;
 const Balance = styled(Figure)`display: block; margin: 4px 0; font-size: 40px; line-height: 44px; font-weight: 500; color: ${T.ink};`;
 const SinceVisit = styled.div`margin-top: 8px; color: ${T.text2}; font-size: 13px;`;
 const Stats = styled.div`
@@ -452,6 +455,12 @@ const RewardCard = styled.button`
   transition: box-shadow 150ms ${T.ease};
   &:hover { box-shadow: inset 0 0 0 1px ${T.lineStrong}, 0 1px 2px rgba(0, 0, 0, 0.06); }
   &:focus-visible { outline: 2px solid ${T.accent}; outline-offset: 2px; }
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 const RewardBody = styled.div`
   display: flex; flex-direction: column; gap: 4px; padding: 0 4px 4px;

@@ -3,6 +3,7 @@ import styled from "styled-components";
 import axios from "axios";
 import Layout from "../components/Layout";
 import { fmtDate } from "../utils/dateFormat";
+import CountUp from "../components/CountUp";
 
 const SalaryLedgerPage = () => {
   const [users, setUsers] = useState([]);
@@ -353,21 +354,21 @@ const SalaryLedgerPage = () => {
                   <SummaryGrid>
                     <SummaryItem>
                       <SummaryLabel>Total Salary Credited</SummaryLabel>
-                      <SummaryValue color="var(--nb-blue)">
+                      <SummaryValue color="var(--nb-blue)"><CountUp>
                         ₹ {getTotals().totalSalary.toFixed(2)}
-                      </SummaryValue>
+                      </CountUp></SummaryValue>
                     </SummaryItem>
                     <SummaryItem>
                       <SummaryLabel>Total Advance Taken</SummaryLabel>
-                      <SummaryValue color="var(--nb-orange)">
+                      <SummaryValue color="var(--nb-orange)"><CountUp>
                         ₹ {getTotals().totalAdvance.toFixed(2)}
-                      </SummaryValue>
+                      </CountUp></SummaryValue>
                     </SummaryItem>
                     <SummaryItem>
                       <SummaryLabel>Total Paid</SummaryLabel>
-                      <SummaryValue color="var(--nb-orange)">
+                      <SummaryValue color="var(--nb-orange)"><CountUp>
                         ₹ {getTotals().totalPaid.toFixed(2)}
-                      </SummaryValue>
+                      </CountUp></SummaryValue>
                     </SummaryItem>
                     <SummaryItem>
                       <SummaryLabel>Final Balance</SummaryLabel>
@@ -377,12 +378,12 @@ const SalaryLedgerPage = () => {
                             ? "var(--nb-blue)"
                             : "var(--nb-orange)"
                         }
-                      >
+                      ><CountUp>
                         ₹ {Math.abs(getTotals().finalBalance).toFixed(2)}
                         {getTotals().finalBalance >= 0
                           ? " (Receivable)"
                           : " (Payable)"}
-                      </SummaryValue>
+                      </CountUp></SummaryValue>
                     </SummaryItem>
                   </SummaryGrid>
                 </SummaryCard>
@@ -407,19 +408,26 @@ const Header = styled.div`
 `;
 
 const Title = styled.h1`
-  font-size: 28px;
+  font-size: 1.5rem;
   color: var(--nb-ink);
   margin: 0;
   font-weight: 600;
 `;
 
 const FilterCard = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 25px;
   box-shadow: var(--nb-shadow-md);
   border: 1px solid var(--nb-border);
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const FilterRow = styled.div`
@@ -445,7 +453,7 @@ const Select = styled.select`
   border: 1px solid var(--nb-border);
   border-radius: 4px;
   font-size: 14px;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
 
   &:focus {
@@ -474,7 +482,7 @@ const LedgerPeriod = styled.div`
 `;
 
 const LoadingMessage = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   padding: 40px;
   text-align: center;
   border-radius: 8px;
@@ -483,7 +491,7 @@ const LoadingMessage = styled.div`
 `;
 
 const NoDataMessage = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   padding: 40px;
   text-align: center;
   border-radius: 8px;
@@ -494,31 +502,30 @@ const NoDataMessage = styled.div`
 const LedgerTable = styled.table`
   width: 100%;
   border-collapse: collapse;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   box-shadow: var(--nb-shadow-md);
   font-size: 13px;
 
   .debit {
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   .credit {
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   .balance {
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
 const Th = styled.th`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   padding: 12px;
   text-align: left;
   font-weight: 600;
   color: var(--nb-ink);
   border: 1px solid var(--nb-border);
-  text-transform: uppercase;
   font-size: 12px;
 `;
 
@@ -541,7 +548,7 @@ const Details = styled.div`
 `;
 
 const BalanceRow = styled.tr`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   font-weight: 600;
   border-top: 1px solid var(--nb-blue);
   border-bottom: 1px solid var(--nb-blue);
@@ -549,7 +556,7 @@ const BalanceRow = styled.tr`
 
 const BalanceAmount = styled.span`
   color: ${(props) => (props.positive ? "var(--nb-blue)" : "var(--nb-orange)")};
-  font-weight: 700;
+  font-weight: 600;
 `;
 
 const TotalRow = styled.tr`
@@ -558,18 +565,25 @@ const TotalRow = styled.tr`
 
   td {
     color: var(--nb-white);
-    font-weight: 700;
+    font-weight: 600;
     padding: 15px 12px;
     border-color: var(--nb-ink);
   }
 `;
 
 const SummaryCard = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0 0 8px 8px;
   padding: 25px;
   box-shadow: var(--nb-shadow-md);
   margin-top: -1px;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SummaryTitle = styled.h3`
@@ -577,7 +591,6 @@ const SummaryTitle = styled.h3`
   color: var(--nb-ink);
   margin: 0 0 20px 0;
   font-weight: 600;
-  text-transform: uppercase;
   border-bottom: 1px solid var(--nb-border);
   padding-bottom: 10px;
 `;
@@ -591,7 +604,7 @@ const SummaryGrid = styled.div`
 const SummaryItem = styled.div`
   text-align: center;
   padding: 15px;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 6px;
 `;
 
@@ -599,14 +612,13 @@ const SummaryLabel = styled.div`
   font-size: 12px;
   color: var(--nb-ink);
   font-weight: 600;
-  text-transform: uppercase;
   margin-bottom: 8px;
 `;
 
 const SummaryValue = styled.div`
   font-size: 20px;
   color: ${(props) => props.color};
-  font-weight: 700;
+  font-weight: 600;
 `;
 
 export default SalaryLedgerPage;

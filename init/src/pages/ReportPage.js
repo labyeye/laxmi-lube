@@ -446,7 +446,7 @@ const DateRangeContainer = styled.div`
   gap: 15px;
   margin-bottom: 20px;
   padding: 10px;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   flex-wrap: wrap;
 `;
@@ -484,6 +484,28 @@ const SearchButton = styled.button`
 
   &:hover {
     background-color: var(--nb-blue);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -599,6 +621,28 @@ const HistoryButton = styled.button`
     margin-right: 15px;
     justify-content: flex-start;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ExportButton = styled.button`
@@ -623,6 +667,28 @@ const ExportButton = styled.button`
   @media (min-width: 576px) {
     justify-content: flex-start;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ControlsContainer = styled.div`
@@ -640,7 +706,7 @@ const ControlsContainer = styled.div`
 const SearchContainer = styled.div`
   display: flex;
   align-items: center;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   padding: 8px 12px;
   border: 1px solid var(--nb-border);
@@ -693,9 +759,7 @@ const ReportTable = styled.table`
   th {
     color: var(--nb-ink);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
     position: sticky;
     top: 0;
     font-size: 0.7rem;
@@ -711,14 +775,14 @@ const ReportTable = styled.table`
   }
 
   tr:hover {
-    background-color: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
 const PaymentDetails = styled.div`
   margin-top: 5px;
   padding: 6px;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   font-size: 0.7rem;
   border-left: 3px solid var(--nb-blue);
@@ -769,7 +833,7 @@ const LoadingIndicator = styled.div`
 
 const ErrorMessage = styled.div`
   padding: 15px;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-orange);
   border-radius: 4px;
   margin: 15px 0;

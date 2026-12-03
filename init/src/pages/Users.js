@@ -29,6 +29,8 @@ import {
 } from "react-icons/fa";
 import Layout from "../components/Layout";
 import PermissionManager from "../components/PermissionManager";
+import { imgUrl } from "../components/rewards/RewardsUI";
+import CountUp from "../components/CountUp";
 
 const ROLES = ["all", "admin", "staff"];
 const STATUS_OPTIONS = ["all", "active", "inactive"];
@@ -336,6 +338,22 @@ const Users = () => {
         : paginatedUsers.map((u) => u._id),
     );
 
+  const changePhoto = async (id, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const body = new FormData();
+      body.append("photo", file);
+      await axios.post(`https://backend.laxmilube.in/api/users/${id}/photo`, body, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      fetchUsers();
+    } catch (err) {
+      alert(err.response?.data?.message || "Photo upload failed");
+    }
+  };
+
   const UserAvatar = ({ name, role }) => {
     const initials = (name || "?")
       .split(" ")
@@ -403,19 +421,19 @@ const Users = () => {
           <>
             <StatsGrid>
               <StatCard accent="var(--nb-blue)">
-                <div className="val">{stats.total}</div>
+                <div className="val"><CountUp>{stats.total}</CountUp></div>
                 <div className="lbl">Total Users</div>
               </StatCard>
               <StatCard accent="var(--nb-blue-medium)">
-                <div className="val">{stats.admins}</div>
+                <div className="val"><CountUp>{stats.admins}</CountUp></div>
                 <div className="lbl">Admins</div>
               </StatCard>
               <StatCard accent="var(--nb-blue)">
-                <div className="val">{stats.staff}</div>
+                <div className="val"><CountUp>{stats.staff}</CountUp></div>
                 <div className="lbl">Staff</div>
               </StatCard>
               <StatCard accent="var(--nb-border)">
-                <div className="val">{stats.active}</div>
+                <div className="val"><CountUp>{stats.active}</CountUp></div>
                 <div className="lbl">Active</div>
               </StatCard>
             </StatsGrid>
@@ -570,7 +588,10 @@ const Users = () => {
                         {visibleColumns.name && (
                           <td>
                             <UserCell>
-                              <UserAvatar name={user.name} role={user.role} />
+                              <PhotoPick title="Change photo">
+                              {user.photo ? <PhotoImg src={imgUrl(user.photo)} alt="" $size={32} /> : <UserAvatar name={user.name} role={user.role} />}
+                              <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={`Change photo of ${user.name}`} onClick={(e) => e.stopPropagation()} onChange={(e) => changePhoto(user._id, e)} />
+                            </PhotoPick>
                               <UserInfo>
                                 <span className="uname">{user.name}</span>
                                 <StatusDot
@@ -667,7 +688,10 @@ const Users = () => {
                         onChange={() => toggleSelectUser(user._id)}
                       />
                     </CardCheck>
-                    <CardAvatar name={user.name} role={user.role} />
+                    <PhotoPick title="Change photo">
+                              {user.photo ? <PhotoImg src={imgUrl(user.photo)} alt="" $size={56} /> : <CardAvatar name={user.name} role={user.role} />}
+                              <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={`Change photo of ${user.name}`} onClick={(e) => e.stopPropagation()} onChange={(e) => changePhoto(user._id, e)} />
+                            </PhotoPick>
                     <CardName>{user.name}</CardName>
                     <CardEmail>{user.email}</CardEmail>
                     <CardMeta>
@@ -1022,7 +1046,7 @@ const Users = () => {
 const PageWrapper = styled.div`
   padding: 1.5rem 2rem;
   min-height: 100vh;
-  background: var(--nb-white);
+  background: transparent;
 `;
 
 const PageHeaderBar = styled.div`
@@ -1041,7 +1065,7 @@ const PageTitleGroup = styled.div`
   gap: 0.75rem;
   flex: 1;
   h1 {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     color: var(--nb-ink);
     margin: 0;
   }
@@ -1053,7 +1077,7 @@ const PageTitleGroup = styled.div`
 const TabRow = styled.div`
   display: flex;
   gap: 0.5rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   padding: 0.3rem;
   border-radius: var(--nb-radius);
   border: 1px solid var(--nb-border);
@@ -1095,6 +1119,28 @@ const RefreshBtn = styled.button`
     background: var(--nb-blue);
     color: var(--nb-white);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ExportBtn = styled.button`
@@ -1113,6 +1159,28 @@ const ExportBtn = styled.button`
   &:hover {
     transform: translateY(-1px);
     box-shadow: var(--nb-shadow-md);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -1133,6 +1201,28 @@ const AddBtn = styled.button`
     transform: translateY(-1px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const Alert = styled.div`
@@ -1140,7 +1230,7 @@ const Alert = styled.div`
   margin-bottom: 1rem;
   border-radius: var(--nb-radius-sm);
   font-weight: 500;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-left: 4px solid
     ${(p) => (p.type === "error" ? "var(--nb-orange)" : "var(--nb-blue)")};
   color: ${(p) => (p.type === "error" ? "var(--nb-orange)" : "var(--nb-ink)")};
@@ -1157,7 +1247,7 @@ const StatsGrid = styled.div`
 `;
 
 const StatCard = styled.div`
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-left: 5px solid ${(p) => p.accent || "var(--nb-blue)"};
   border-radius: var(--nb-radius);
@@ -1165,17 +1255,22 @@ const StatCard = styled.div`
   box-shadow: var(--nb-shadow-sm);
   .val {
     font-size: 1.8rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--nb-ink);
   }
   .lbl {
     font-size: 0.78rem;
     font-weight: 600;
-    text-transform: uppercase;
     color: var(--nb-blue-medium);
-    letter-spacing: 0.5px;
     margin-top: 0.25rem;
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const Toolbar = styled.div`
@@ -1185,9 +1280,15 @@ const Toolbar = styled.div`
   gap: 0.75rem;
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius);
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SearchBox = styled.div`
@@ -1196,7 +1297,7 @@ const SearchBox = styled.div`
   gap: 0.5rem;
   flex: 1;
   min-width: 200px;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-sm);
   padding: 0.4rem 0.75rem;
@@ -1234,7 +1335,7 @@ const FilterSelect = styled.select`
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-sm);
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   font-size: 0.85rem;
   cursor: pointer;
@@ -1263,6 +1364,28 @@ const ViewBtn = styled.button`
   background: ${(p) => (p.active ? "var(--nb-blue)" : "var(--nb-white)")};
   color: ${(p) => (p.active ? "var(--nb-white)" : "var(--nb-ink)")};
   transition: all var(--nb-transition);
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const BulkBar = styled.div`
@@ -1270,7 +1393,7 @@ const BulkBar = styled.div`
   align-items: center;
   gap: 0.75rem;
   padding: 0.6rem 1rem;
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-sm);
   margin-bottom: 0.75rem;
@@ -1294,6 +1417,28 @@ const BulkBtn = styled.button`
   box-shadow: var(--nb-shadow-sm);
   background: ${(p) => (p.danger ? "var(--nb-orange)" : "var(--nb-white)")};
   color: ${(p) => (p.danger ? "var(--nb-white)" : "var(--nb-ink)")};
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ResultsInfo = styled.div`
@@ -1303,11 +1448,18 @@ const ResultsInfo = styled.div`
 `;
 
 const TableWrapper = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius);
   box-shadow: var(--nb-shadow-md);
   overflow-x: auto;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const DataTable = styled.table`
@@ -1315,12 +1467,10 @@ const DataTable = styled.table`
   border-collapse: collapse;
   min-width: 600px;
   th {
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
     color: var(--nb-ink);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--nb-border);
     text-align: left;
@@ -1340,10 +1490,10 @@ const DataTable = styled.table`
     vertical-align: middle;
   }
   tr.alt td {
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
   }
   tbody tr:hover td {
-    background: var(--nb-cream);
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
@@ -1363,6 +1513,21 @@ const UserInfo = styled.div`
   }
 `;
 
+const PhotoPick = styled.label`
+  display: inline-flex;
+  flex: none;
+  cursor: pointer;
+  border-radius: 50%;
+  input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  &:hover, &:focus-within { outline: 2px solid var(--nb-gold); }
+`;
+const PhotoImg = styled.img`
+  width: ${(p) => p.$size}px;
+  height: ${(p) => p.$size}px;
+  border-radius: 50%;
+  object-fit: cover;
+`;
+
 const AvatarCircle = styled.div`
   width: 32px;
   height: 32px;
@@ -1376,7 +1541,7 @@ const AvatarCircle = styled.div`
   align-items: center;
   justify-content: center;
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 600;
 `;
 
 const StatusDot = styled.span`
@@ -1393,7 +1558,7 @@ const RoleBadge = styled.span`
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: capitalize;
   border: 1px solid var(--nb-border);
   background: ${(p) =>
@@ -1407,27 +1572,38 @@ const ActionBtns = styled.div`
 `;
 
 const IconBtn = styled.button`
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--nb-border);
-  border-radius: var(--nb-radius-sm);
-  background: ${(p) =>
-    p.danger
-      ? "var(--nb-orange)"
-      : p.accent
-        ? "var(--nb-blue)"
-        : "var(--nb-muted)"};
-  color: ${(p) => (p.danger || p.accent ? "var(--nb-white)" : "var(--nb-ink)")};
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 999px;
   cursor: pointer;
-  font-size: 0.8rem;
-  transition: all var(--nb-transition);
-  box-shadow: var(--nb-shadow-sm);
+  font-size: 0.85rem;
+  /* glass: tinted, blurred, lit from the top edge */
+  background: ${(p) =>
+    p.danger
+      ? "linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(185, 28, 28, 0.14))"
+      : p.accent
+        ? "linear-gradient(160deg, rgba(60, 90, 145, 0.78), rgba(20, 40, 75, 0.82))"
+        : "linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.18))"};
+  color: ${(p) => (p.danger ? "#a32020" : p.accent ? "#fff" : "var(--nb-ink)")};
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 4px 12px rgba(120, 82, 12, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
   &:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--nb-shadow-md);
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 8px 18px rgba(120, 82, 12, 0.24);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--nb-gold);
+    outline-offset: 2px;
   }
 `;
 
@@ -1438,7 +1614,7 @@ const CardsGrid = styled.div`
 `;
 
 const UserCard = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius);
   padding: 1.25rem;
@@ -1455,6 +1631,13 @@ const UserCard = styled.div`
     transform: translateY(-2px);
     box-shadow: var(--nb-shadow-lg);
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const CardCheck = styled.div`
@@ -1475,12 +1658,12 @@ const BigAvatar = styled.div`
   align-items: center;
   justify-content: center;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: var(--nb-shadow-sm);
 `;
 
 const CardName = styled.div`
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1rem;
   color: var(--nb-ink);
   text-align: center;
@@ -1507,7 +1690,7 @@ const StatusPill = styled.span`
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   border: 1px solid var(--nb-border);
   background: ${(p) => (p.active ? "var(--nb-blue-light)" : "var(--nb-muted)")};
   color: ${(p) => (p.active ? "var(--nb-ink)" : "var(--nb-border)")};
@@ -1551,6 +1734,28 @@ const CardActionBtn = styled.button`
     transform: translateY(-1px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const Pagination = styled.div`
@@ -1580,10 +1785,17 @@ const SettingsPanel = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1.5rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SettingsSection = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius);
   padding: 1.25rem;
@@ -1592,9 +1804,7 @@ const SettingsSection = styled.div`
 
 const SectionTitle = styled.h3`
   font-size: 0.9rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-weight: 600;
   color: var(--nb-ink);
   margin: 0 0 1rem 0;
   display: flex;
@@ -1638,7 +1848,7 @@ const ToggleSwitch = styled.button`
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: var(--nb-white);
+    background: rgba(255, 255, 255, 0.14);
     border: 1px solid var(--nb-border);
     left: ${(p) => (p.active ? "calc(100% - 18px)" : "1px")};
     transition: left 0.2s;
@@ -1666,7 +1876,7 @@ const SettingSelect = styled.select`
   padding: 0.35rem 0.6rem;
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-sm);
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   font-size: 0.85rem;
   cursor: pointer;
@@ -1686,6 +1896,14 @@ const ModalBackdrop = styled.div`
   justify-content: center;
   z-index: 9999;
   padding: 1rem;
+
+  /* pop-up backdrop */
+  background: rgba(20, 30, 50, 0.45);
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const ModalBox = styled.div`
@@ -1700,6 +1918,16 @@ const ModalBox = styled.div`
   display: flex;
   flex-direction: column;
   box-shadow: var(--nb-shadow-lg);
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 640px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const ModalHead = styled.div`
@@ -1710,7 +1938,7 @@ const ModalHead = styled.div`
   background: var(--nb-muted);
   border-bottom: 1px solid var(--nb-border);
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--nb-ink);
   svg {
     color: var(--nb-blue);
@@ -1761,7 +1989,7 @@ const FieldInput = styled.input`
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-sm);
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   font-size: 0.9rem;
   &:focus {
@@ -1775,7 +2003,7 @@ const FieldSelect = styled.select`
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-sm);
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   font-size: 0.9rem;
   &:focus {
@@ -1810,7 +2038,7 @@ const SubmitBtn = styled.button`
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-sm);
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   box-shadow: var(--nb-shadow-sm);
   &:hover {
@@ -1822,6 +2050,28 @@ const SubmitBtn = styled.button`
     cursor: not-allowed;
     transform: none;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const CancelBtn = styled.button`
@@ -1831,12 +2081,34 @@ const CancelBtn = styled.button`
   border: 1px solid var(--nb-border);
   border-radius: var(--nb-radius-sm);
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   box-shadow: var(--nb-shadow-sm);
   &:hover {
     transform: translateY(-1px);
     box-shadow: var(--nb-shadow-md);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 

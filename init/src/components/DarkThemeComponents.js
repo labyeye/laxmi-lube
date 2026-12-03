@@ -67,25 +67,23 @@ export const FlexContainer = styled.div`
 
 export const PageTitle = styled.h1`
   color: var(--nb-ink);
-  font-size: ${(props) => props.size || "1.8rem"};
-  font-weight: 700;
+  font-size:1.5rem${(props) => props.size || "1.8rem"};
+  font-weight: 600;
   margin: 0 0 1.5rem 0;
 `;
 
 export const SectionTitle = styled.h2`
   color: var(--nb-ink);
   font-size: 1.4rem;
-  font-weight: 700;
+  font-weight: 600;
   margin: 0 0 1rem 0;
 `;
 
 export const CardTitle = styled.h3`
   color: var(--nb-ink);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   margin: 0 0 1rem 0;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   border-bottom: 1px solid var(--nb-border);
   padding-bottom: 0.75rem;
 `;
@@ -99,7 +97,7 @@ export const BodyText = styled.p`
 
 export const HighlightText = styled.span`
   color: var(--nb-orange);
-  font-weight: 700;
+  font-weight: 600;
 `;
 
 // ============================================
@@ -114,7 +112,7 @@ export const PrimaryButton = styled.button`
   padding: ${(props) =>
     props.size === "large" ? "1rem 2rem" : "0.75rem 1.5rem"};
   font-size: ${(props) => (props.size === "large" ? "1rem" : "0.9rem")};
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition:
     transform var(--nb-transition),
@@ -284,9 +282,7 @@ export const DarkTable = styled.table`
 
   th {
     color: var(--nb-ink);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    font-weight: 600;
     font-size: 0.8rem;
     padding: 1rem;
     text-align: left;
@@ -326,7 +322,7 @@ export const Badge = styled.span`
   padding: 0.35rem 0.75rem;
   border-radius: ${(props) => (props.rounded ? "2rem" : "0.5rem")};
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   background: ${(props) => {
     switch (props.variant) {
       case "success":
@@ -467,16 +463,14 @@ export const MetricCard = styled.div`
   .metric-label {
     color: var(--nb-blue-medium);
     font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    font-weight: 600;
     margin-bottom: 0.5rem;
   }
 
   .metric-value {
     color: var(--nb-ink);
     font-size: 1.8rem;
-    font-weight: 700;
+    font-weight: 600;
     margin: 0;
   }
 `;

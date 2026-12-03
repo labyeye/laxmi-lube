@@ -109,7 +109,7 @@ const PermissionExamplePage = () => {
           fallback={<InfoMessage>Admin-only features are hidden</InfoMessage>}
         >
           <AdminPanel>
-            <h3>🔐 Admin Control Panel</h3>
+            <h3>Admin Control Panel</h3>
             <p>This section is only visible to administrators</p>
             <ButtonGroup>
               <ActionButton $color="purple">User Management</ActionButton>
@@ -131,7 +131,7 @@ const PermissionExamplePage = () => {
           fallback={<InfoMessage>You don't have access to reports</InfoMessage>}
         >
           <ReportSection>
-            <h3>📊 Reports</h3>
+            <h3>Reports</h3>
             <ButtonGroup>
               {hasPermission("reports", "view") && (
                 <ActionButton $color="blue">View Reports</ActionButton>
@@ -164,7 +164,7 @@ const PermissionExamplePage = () => {
                 <td>{action}</td>
                 <td>
                   <StatusBadge $allowed={allowed}>
-                    {allowed ? "✓ Allowed" : "✗ Denied"}
+                    {allowed ? "Allowed" : "Denied"}
                   </StatusBadge>
                 </td>
               </tr>
@@ -178,7 +178,6 @@ const PermissionExamplePage = () => {
         <SectionTitle>Example 6: Feature Availability</SectionTitle>
         <FeatureGrid>
           <FeatureCard $available={canAccessModule("dashboard")}>
-            <FeatureIcon>📊</FeatureIcon>
             <FeatureName>Dashboard</FeatureName>
             <FeatureStatus $available={canAccessModule("dashboard")}>
               {canAccessModule("dashboard") ? "Available" : "Locked"}
@@ -186,7 +185,6 @@ const PermissionExamplePage = () => {
           </FeatureCard>
 
           <FeatureCard $available={canAccessModule("bills")}>
-            <FeatureIcon>📄</FeatureIcon>
             <FeatureName>Bills</FeatureName>
             <FeatureStatus $available={canAccessModule("bills")}>
               {canAccessModule("bills") ? "Available" : "Locked"}
@@ -194,7 +192,6 @@ const PermissionExamplePage = () => {
           </FeatureCard>
 
           <FeatureCard $available={canAccessModule("collections")}>
-            <FeatureIcon>💰</FeatureIcon>
             <FeatureName>Collections</FeatureName>
             <FeatureStatus $available={canAccessModule("collections")}>
               {canAccessModule("collections") ? "Available" : "Locked"}
@@ -202,7 +199,6 @@ const PermissionExamplePage = () => {
           </FeatureCard>
 
           <FeatureCard $available={canAccessModule("users")}>
-            <FeatureIcon>👥</FeatureIcon>
             <FeatureName>User Management</FeatureName>
             <FeatureStatus $available={canAccessModule("users")}>
               {canAccessModule("users") ? "Available" : "Locked"}
@@ -217,13 +213,13 @@ const PermissionExamplePage = () => {
         <InfoPanel>
           {isAdmin && (
             <AdminInfo>
-              <h4>👑 Administrator</h4>
+              <h4>Administrator</h4>
               <p>You have full access to all features and settings.</p>
             </AdminInfo>
           )}
           {user?.role === "staff" && (
             <StaffInfo>
-              <h4>🚚 Staff Member</h4>
+              <h4>Staff Member</h4>
               <p>
                 Your permissions are configured by the administrator. Contact
                 them to request access changes.
@@ -232,7 +228,7 @@ const PermissionExamplePage = () => {
           )}
           {user?.role === "retailer" && (
             <RetailerInfo>
-              <h4>🏪 Retailer</h4>
+              <h4>Retailer</h4>
               <p>You have access to your bills, orders, and payment history.</p>
             </RetailerInfo>
           )}
@@ -290,7 +286,7 @@ const RoleBadge = styled.span`
 `;
 
 const Section = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   padding: 1.5rem;
   margin-bottom: 2rem;
@@ -337,6 +333,28 @@ const ActionButton = styled.button`
     transform: translateY(-2px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const LockedButton = styled.button`
@@ -357,7 +375,7 @@ const NoPermissionMessage = styled.div`
   align-items: center;
   gap: 0.5rem;
   padding: 1rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-left: 4px solid var(--nb-orange);
   border-radius: 0.5rem;
   color: var(--nb-ink);
@@ -365,7 +383,7 @@ const NoPermissionMessage = styled.div`
 
 const InfoMessage = styled.div`
   padding: 1rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-left: 4px solid var(--nb-blue);
   border-radius: 0.5rem;
   color: var(--nb-ink);
@@ -373,7 +391,7 @@ const InfoMessage = styled.div`
 
 const AdminPanel = styled.div`
   padding: 1.5rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-blue);
   border-radius: 0.75rem;
 
@@ -386,11 +404,18 @@ const AdminPanel = styled.div`
     color: var(--nb-ink);
     margin: 0 0 1rem 0;
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const ReportSection = styled.div`
   padding: 1.5rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
 
   h3 {
@@ -411,7 +436,7 @@ const PermissionTable = styled.table`
   }
 
   th {
-    background: var(--nb-muted);
+    background: rgba(255, 255, 255, 0.14);
     color: var(--nb-ink);
     font-weight: 600;
   }
@@ -446,11 +471,13 @@ const FeatureCard = styled.div`
   border-radius: 0.75rem;
   text-align: center;
   opacity: ${(props) => (props.$available ? 1 : 0.5)};
-`;
 
-const FeatureIcon = styled.div`
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const FeatureName = styled.div`
@@ -468,8 +495,15 @@ const FeatureStatus = styled.div`
 
 const InfoPanel = styled.div`
   padding: 1.5rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const AdminInfo = styled.div`

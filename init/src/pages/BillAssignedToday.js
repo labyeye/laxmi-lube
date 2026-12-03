@@ -2,22 +2,11 @@ import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { fmtDate } from "../utils/dateFormat";
 import styled, { keyframes } from "styled-components";
-import {
-  FaMoneyBillWave,
-  FaHome,
-  FaMoneyCheckAlt,
-  FaSignOutAlt,
-  FaUserCircle,
-  FaChevronDown,
-  FaChevronRight,
-  FaSync,
-  FaExclamationTriangle,
-  FaFilePdf,
-  FaCheckCircle,
-  FaSearch,
-} from "react-icons/fa";
-import { Link, useNavigate } from "react-router-dom";
+import { FaMoneyBillWave, FaSync, FaExclamationTriangle, FaFilePdf, FaCheckCircle, FaSearch } from "react-icons/fa";
+
+import { AppShell, AppSidebar } from "../components/Layout";
 import { generateReceiptPdf } from "../utils/generateReceipt";
+import CountUp from "../components/CountUp";
 
 const spin = keyframes`
   0% { transform: rotate(0deg); }
@@ -47,8 +36,8 @@ const BillAssignedToday = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retrying, setRetrying] = useState(false);
-  const [sidebarCollapsed] = useState(false);
-  const [activeSubmenu, setActiveSubmenu] = useState(null);
+  
+  
   const [showCollectionModal, setShowCollectionModal] = useState(false);
   const [selectedBill, setSelectedBill] = useState(null);
   const [paymentAmount, setPaymentAmount] = useState("");
@@ -146,7 +135,7 @@ const BillAssignedToday = () => {
     }
   };
 
-  const navigate = useNavigate();
+  
   const fetchNextReceiptNumber = async () => {
     try {
       const companyId = selectedBill?.company?._id || selectedBill?.company;
@@ -627,13 +616,7 @@ const BillAssignedToday = () => {
     fetchBillsAssignedToday();
   };
 
-  const toggleSubmenu = (menu) => {
-    if (activeSubmenu === menu) {
-      setActiveSubmenu(null);
-    } else {
-      setActiveSubmenu(menu);
-    }
-  };
+  
 
   const formatDate = fmtDate;
 
@@ -646,11 +629,7 @@ const BillAssignedToday = () => {
     }).format(amount);
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
-  };
+  
 
   const handleOpenCollectionModal = () => {
     setSelectedBill(null);
@@ -678,83 +657,8 @@ const BillAssignedToday = () => {
   }
 
   return (
-    <DashboardLayout>
-      <Sidebar collapsed={sidebarCollapsed}>
-        <SidebarHeader>
-          <Logo>BillTrack</Logo>
-        </SidebarHeader>
-        <UserProfile>
-          <UserAvatar>
-            <FaUserCircle size={sidebarCollapsed ? 24 : 32} />
-          </UserAvatar>
-          {!sidebarCollapsed && (
-            <UserInfo>
-              <UserName>{staffInfo.name}</UserName>
-              <UserRole>DSR</UserRole>
-            </UserInfo>
-          )}
-        </UserProfile>
-        <NavMenu>
-          <NavItem onClick={() => navigate("/staff")}>
-            <NavIcon>
-              <FaHome />
-            </NavIcon>
-            {!sidebarCollapsed && <NavText>Dashboard</NavText>}
-          </NavItem>
-          <NavItem onClick={() => navigate("/staff/order-create")}>
-            <NavIcon>
-              <FaMoneyBillWave />
-            </NavIcon>
-            {!sidebarCollapsed && <NavText>Order Create</NavText>}
-          </NavItem>
-
-          <NavItemWithSubmenu>
-            <NavItemMain onClick={() => toggleSubmenu("collections")}>
-              <NavIcon>
-                <FaMoneyCheckAlt />
-              </NavIcon>
-              {!sidebarCollapsed && (
-                <>
-                  <NavText>Collections</NavText>
-                  <NavArrow>
-                    {activeSubmenu === "collections" ? (
-                      <FaChevronDown />
-                    ) : (
-                      <FaChevronRight />
-                    )}
-                  </NavArrow>
-                </>
-              )}
-            </NavItemMain>
-
-            {!sidebarCollapsed && activeSubmenu === "collections" && (
-              <Submenu>
-                <SubmenuItem
-                  active
-                  onClick={() => navigate("/staff/bill-assigned-today")}
-                >
-                  <NavText>Assigned Today</NavText>
-                  <NavCheckmark>☑</NavCheckmark>
-                </SubmenuItem>
-                <Link
-                  to="/staff/collections-history"
-                  style={{ textDecoration: "none" }}
-                >
-                  <SubmenuItem>
-                    <NavText>History</NavText>
-                  </SubmenuItem>
-                </Link>
-              </Submenu>
-            )}
-          </NavItemWithSubmenu>
-        </NavMenu>
-        <LogoutButton onClick={handleLogout}>
-          <NavIcon>
-            <FaSignOutAlt />
-          </NavIcon>
-          {!sidebarCollapsed && <NavText>Logout</NavText>}
-        </LogoutButton>
-      </Sidebar>
+    <AppShell>
+      <AppSidebar />
 
       <MainContent>
         <TopBar>
@@ -790,21 +694,21 @@ const BillAssignedToday = () => {
               <SummaryCard>
                 <SummaryItem>
                   <SummaryLabel>Total Bills</SummaryLabel>
-                  <SummaryValue>{totalBills}</SummaryValue>
+                  <SummaryValue><CountUp>{totalBills}</CountUp></SummaryValue>
                 </SummaryItem>
                 <SummaryItem>
                   <SummaryLabel>Total Amount</SummaryLabel>
-                  <SummaryValue>{formatCurrency(totalAmount)}</SummaryValue>
+                  <SummaryValue><CountUp>{formatCurrency(totalAmount)}</CountUp></SummaryValue>
                 </SummaryItem>
                 <SummaryItem>
                   <SummaryLabel>Total Due Amount</SummaryLabel>
-                  <SummaryValue>
+                  <SummaryValue><CountUp>
                     {formatCurrency(totalDueAmount.toFixed(2))}
-                  </SummaryValue>
+                  </CountUp></SummaryValue>
                 </SummaryItem>
                 <SummaryItem>
                   <SummaryLabel>Average Amount</SummaryLabel>
-                  <SummaryValue>{formatCurrency(averageAmount)}</SummaryValue>
+                  <SummaryValue><CountUp>{formatCurrency(averageAmount)}</CountUp></SummaryValue>
                 </SummaryItem>
               </SummaryCard>
 
@@ -1521,11 +1425,11 @@ const BillAssignedToday = () => {
               {waProgress.result && (
                 <WaResultBanner result={waProgress.result}>
                   {waProgress.result === "success" &&
-                    "✅ WhatsApp receipt sent successfully!"}
+                    "WhatsApp receipt sent successfully!"}
                   {waProgress.result === "no_phone" &&
-                    "⚠️ Saved! No phone number for this retailer — please add one."}
+                    "Saved. No phone number for this retailer — please add one."}
                   {waProgress.result === "error" &&
-                    "⚠️ Saved! WhatsApp failed — retry from Collection History."}
+                    "Saved. WhatsApp failed — retry from Collection History."}
                 </WaResultBanner>
               )}
 
@@ -1538,45 +1442,18 @@ const BillAssignedToday = () => {
           </WaProgressOverlay>
         )}
       </MainContent>
-    </DashboardLayout>
+    </AppShell>
   );
 };
 
 // Responsive Styled Components for BillAssignedToday
-const DashboardLayout = styled.div`
-  display: flex;
-  min-height: 100vh;
-  background-color: var(--nb-muted);
-  flex-direction: column;
-
-  @media (min-width: 768px) {
-    flex-direction: row;
-  }
-`;
-
-const Sidebar = styled.div`
-  width: 100%;
-  background-color: var(--nb-white);
-  box-shadow: var(--nb-shadow-md);
-  transition: all 0.3s ease;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  z-index: 10;
-
-  @media (min-width: 768px) {
-    width: ${(props) => (props.collapsed === "true" ? "80px" : "250px")};
-    height: 100vh;
-    position: sticky;
-    top: 0;
-  }
-`;
 
 const MainContent = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  min-width: 0;
+  overflow-x: clip;
   min-height: calc(100vh - 70px);
 
   @media (min-width: 768px) {
@@ -1589,8 +1466,7 @@ const TopBar = styled.div`
   flex-direction: column;
   gap: 15px;
   padding: 15px;
-  background-color: var(--nb-white);
-  box-shadow: var(--nb-shadow-md);
+  border-bottom: 1px solid var(--nb-border);
 
   @media (min-width: 768px) {
     flex-direction: row;
@@ -1602,7 +1478,7 @@ const TopBar = styled.div`
 `;
 
 const PageTitle = styled.h1`
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--nb-ink);
   margin: 0;
@@ -1620,12 +1496,12 @@ const PaidBadge = styled.div`
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 0.75rem;
-  font-weight: bold;
+  font-weight: 600;
 `;
 
 const PaidText = styled.span`
   color: var(--nb-blue);
-  font-weight: bold;
+  font-weight: 600;
 `;
 
 const HeaderActions = styled.div`
@@ -1654,7 +1530,7 @@ const SummaryCard = styled.div`
   grid-template-columns: 1fr;
   gap: 15px;
   margin-bottom: 20px;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 15px;
   box-shadow: var(--nb-shadow-md);
@@ -1668,6 +1544,13 @@ const SummaryCard = styled.div`
     padding: 20px;
     margin-bottom: 30px;
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const DayFilterContainer = styled.div`
@@ -1716,7 +1599,7 @@ const BillsList = styled.div`
 `;
 
 const BillCard = styled.div`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 15px;
   box-shadow: var(--nb-shadow-md);
@@ -1732,6 +1615,13 @@ const BillCard = styled.div`
   @media (min-width: 768px) {
     padding: 20px;
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const Modal = styled.div`
@@ -1747,6 +1637,16 @@ const Modal = styled.div`
   @media (min-width: 576px) {
     width: 90%;
   }
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 500px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const ButtonGroup = styled.div`
@@ -1800,7 +1700,7 @@ const EmptyState = styled.div`
   justify-content: center;
   padding: 40px 20px;
   text-align: center;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   box-shadow: var(--nb-shadow-md);
 
@@ -1833,6 +1733,28 @@ const NewCollectionButton = styled.button`
   @media (min-width: 576px) {
     width: auto;
     padding: 8px 16px;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -1868,6 +1790,28 @@ const RefreshButton = styled.button`
   @media (min-width: 576px) {
     width: auto;
     padding: 8px 16px;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -1905,7 +1849,7 @@ const Select = styled.select`
   border: 1px solid var(--nb-border);
   border-radius: 4px;
   font-size: 0.9rem;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
 
   &:focus {
     outline: none;
@@ -1954,6 +1898,28 @@ const SubmitButton = styled.button`
     width: auto;
     flex: 1;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const BackButton = styled.button`
@@ -1974,6 +1940,28 @@ const BackButton = styled.button`
     width: auto;
     flex: 1;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const LoadingContainer = styled.div`
@@ -1982,7 +1970,7 @@ const LoadingContainer = styled.div`
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   padding: 20px;
   text-align: center;
 `;
@@ -2002,15 +1990,6 @@ const Spinner = styled.div`
   }
 `;
 // Styled Components (consistent with StaffDashboard)
-
-const SidebarHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 20px;
-  height: 70px;
-  border-bottom: 1px solid var(--nb-border);
-`;
 
 const MaxButton = styled.button`
   padding: 0 12px;
@@ -2042,30 +2021,6 @@ const OverdueBadge = styled.span`
   margin-left: auto;
 `;
 
-const Logo = styled.div`
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--nb-blue);
-  white-space: nowrap;
-`;
-
-const UserProfile = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid var(--nb-border);
-`;
-
-const UserAvatar = styled.div`
-  color: var(--nb-blue);
-  margin-right: ${(props) => (props.collapsed ? "0" : "15px")};
-`;
-
-const UserInfo = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
 const ModalOverlay = styled.div`
   position: fixed;
   top: 0;
@@ -2077,6 +2032,14 @@ const ModalOverlay = styled.div`
   justify-content: center;
   align-items: center;
   z-index: 1000;
+
+  /* pop-up backdrop */
+  background: rgba(20, 30, 50, 0.45);
+  inset: 0;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: none;
 `;
 
 const ModalHeader = styled.div`
@@ -2142,7 +2105,7 @@ const BillOption = styled.div`
 `;
 
 const SelectedBillInfo = styled.div`
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   padding: 15px;
   border-radius: 4px;
   margin-bottom: 20px;
@@ -2197,121 +2160,8 @@ const ErrorText = styled.div`
   margin-bottom: 20px;
 `;
 
-const UserName = styled.div`
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--nb-ink);
-`;
-
-const UserRole = styled.div`
-  font-size: 0.75rem;
-  color: var(--nb-ink);
-`;
-
-const NavMenu = styled.div`
-  flex: 1;
-  padding: 20px 0;
-  overflow-y: auto;
-`;
-
-const NavItem = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: ${(props) => (props.active ? "var(--nb-blue)" : "var(--nb-ink)")};
-  background-color: ${(props) =>
-    props.active ? "var(--nb-muted)" : "transparent"};
-  cursor: pointer;
-  transition: all 0.3s;
-  white-space: nowrap;
-  overflow: hidden;
-
-  &:hover {
-    background-color: var(--nb-muted);
-    color: var(--nb-blue);
-  }
-`;
-
-const NavItemWithSubmenu = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-const NavItemMain = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: var(--nb-ink);
-  cursor: pointer;
-  transition: all 0.3s;
-  white-space: nowrap;
-  overflow: hidden;
-
-  &:hover {
-    background-color: var(--nb-muted);
-    color: var(--nb-blue);
-  }
-`;
-
-const NavIcon = styled.div`
-  font-size: 1rem;
-  margin-right: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-const NavText = styled.div`
-  flex: 1;
-`;
-
-const NavArrow = styled.div`
-  font-size: 0.8rem;
-`;
-
-const NavCheckmark = styled.span`
-  margin-left: auto;
-  font-size: 0.9rem;
-  color: ${(props) => (props.active ? "var(--nb-blue)" : "var(--nb-ink)")};
-`;
-
-const Submenu = styled.div`
-  padding-left: 40px;
-`;
-
-const SubmenuItem = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 8px 20px 8px 40px;
-  color: var(--nb-ink);
-  cursor: pointer;
-  font-size: 0.85rem;
-  transition: all 0.3s;
-
-  &:hover {
-    color: var(--nb-blue);
-  }
-`;
-
-const LogoutButton = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: var(--nb-ink);
-  cursor: pointer;
-  transition: all 0.3s;
-  border-top: 1px solid var(--nb-border);
-  white-space: nowrap;
-  overflow: hidden;
-
-  &:hover {
-    color: var(--nb-orange);
-    background-color: var(--nb-muted);
-  }
-`;
-
 const ErrorAlert = styled.div`
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 8px;
   padding: 20px;
@@ -2353,6 +2203,28 @@ const RetryButton = styled.button`
   &:disabled {
     background-color: var(--nb-orange);
     cursor: not-allowed;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -2466,7 +2338,7 @@ const SuccessIcon = styled.div`
 
 const SuccessTitle = styled.h3`
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--nb-ink);
   margin: 0 0 12px;
 `;
@@ -2492,7 +2364,7 @@ const PreviewFrame = styled.iframe`
   border: 1px solid var(--nb-border);
   border-radius: 6px;
   margin-top: 16px;
-  background: #f5f5f5;
+  background: var(--nb-muted);
 `;
 
 const PreviewPlaceholder = styled.div`
@@ -2527,6 +2399,28 @@ const DownloadReceiptButton = styled.button`
   &:hover:not(:disabled) {
     opacity: 0.85;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const CustomerSearchContainer = styled.div`
@@ -2537,7 +2431,7 @@ const CustomerSearchContainer = styled.div`
   border-radius: 4px;
   padding: 8px 12px;
   margin-bottom: 12px;
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
 
   &:focus-within {
     border-color: var(--nb-blue);
@@ -2560,6 +2454,16 @@ const PreviewModal = styled.div`
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: var(--nb-shadow-md);
+
+  /* pop-up size */
+  width: 100%;
+  max-width: 700px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border-radius: 20px;
+  animation: card-in 0.3s ease-out backwards;
 `;
 
 const PreviewHint = styled.p`
@@ -2601,6 +2505,28 @@ const PreviewReceiptButton = styled.button`
   &:hover {
     background: var(--nb-muted);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 // ── WhatsApp Progress Modal Styles ───────────────────────────────────────────
@@ -2634,7 +2560,7 @@ const WaProgressTitle = styled.h3`
   margin: 0;
   font-size: 1.1rem;
   color: #111;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   padding-bottom: 0.8rem;
   border-bottom: 1px solid #f0f0f0;
@@ -2656,7 +2582,7 @@ const WaStepIcon = styled.div`
   align-items: center;
   justify-content: center;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
   background: ${(p) =>
     p.status === "done"
@@ -2672,15 +2598,15 @@ const WaStepIcon = styled.div`
       : p.status === "error"
         ? "#dc2626"
         : p.status === "loading"
-          ? "#2563eb"
+          ? "var(--nb-blue)"
           : "#9ca3af"};
 `;
 
 const WaSpinner = styled.div`
   width: 14px;
   height: 14px;
-  border: 2px solid #bfdbfe;
-  border-top-color: #2563eb;
+  border: 2px solid var(--nb-border);
+  border-top-color: var(--nb-blue);
   border-radius: 50%;
   animation: ${waSpin} 0.7s linear infinite;
 `;

@@ -215,9 +215,9 @@ const PageHeader = styled.h1`
   padding: 2rem;
   margin: 0;
   color: var(--nb-ink);
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-bottom: 1px solid var(--nb-border);
 `;
 
@@ -228,13 +228,13 @@ const Description = styled.p`
   font-size: 0.95rem;
   margin-bottom: 2rem;
   padding: 1rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   border-left: 4px solid var(--nb-orange);
 `;
 
 const SuccessMessage = styled.div`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   padding: 1rem;
   border-radius: 8px;
@@ -269,7 +269,7 @@ const ModuleList = styled.div`
 `;
 
 const ModuleCard = styled.div`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid
     ${(props) => (props.hasError ? "var(--nb-orange)" : "var(--nb-border)")};
   border-radius: 12px;
@@ -280,6 +280,13 @@ const ModuleCard = styled.div`
     box-shadow: var(--nb-shadow-md);
     transform: translateY(-2px);
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const ModuleHeader = styled.div`
@@ -306,7 +313,6 @@ const ModifiedBadge = styled.span`
   border-radius: 12px;
   font-size: 0.7rem;
   font-weight: 600;
-  text-transform: uppercase;
 `;
 
 const InputGroup = styled.div`
@@ -328,7 +334,7 @@ const Input = styled.input`
   border-radius: 6px;
   font-size: 0.95rem;
   transition: all 0.2s ease;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
 
   &:focus {
@@ -366,6 +372,28 @@ const ResetButton = styled.button`
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ErrorText = styled.p`
@@ -389,7 +417,6 @@ const PreviewLabel = styled.div`
   font-size: 0.75rem;
   color: var(--nb-ink);
   opacity: 0.7;
-  text-transform: uppercase;
   font-weight: 600;
   margin-bottom: 0.4rem;
 `;
@@ -438,6 +465,28 @@ const SaveButton = styled.button`
     cursor: not-allowed;
     transform: none;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const ResetAllButton = styled.button`
@@ -459,6 +508,28 @@ const ResetAllButton = styled.button`
     border-color: #dc3545;
     color: #dc3545;
     transform: translateY(-2px);
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 

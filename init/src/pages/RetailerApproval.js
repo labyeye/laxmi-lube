@@ -241,7 +241,7 @@ const CountBadge = styled.div`
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-ink);
   padding: 0.6rem 1.2rem;
   border-radius: 2rem;
@@ -265,7 +265,7 @@ const ApprovalGrid = styled.div`
 `;
 
 const ApprovalCard = styled.div`
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   box-shadow: var(--nb-shadow-md);
   overflow: hidden;
@@ -275,6 +275,13 @@ const ApprovalCard = styled.div`
     transform: translateY(-5px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const CardHeader = styled.div`
@@ -282,7 +289,7 @@ const CardHeader = styled.div`
   align-items: center;
   gap: 1rem;
   padding: 1.5rem;
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-white);
 `;
 
@@ -290,7 +297,7 @@ const ShopIcon = styled.div`
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -352,7 +359,7 @@ const CardFooter = styled.div`
   display: flex;
   gap: 0.75rem;
   padding: 1rem 1.5rem;
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-top: 1px solid var(--nb-border);
 `;
 
@@ -381,6 +388,28 @@ const ApproveButton = styled.button`
     opacity: 0.6;
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const RejectButton = styled.button`
@@ -407,6 +436,28 @@ const RejectButton = styled.button`
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+  }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(185, 28, 28, 0.07);
+  color: #a32020;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.13);
+    color: #a32020;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 `;
 
@@ -444,7 +495,7 @@ const ErrorMessage = styled.div`
   padding: 2rem;
   text-align: center;
   color: var(--nb-orange);
-  background-color: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   border: 1px solid var(--nb-border);
 `;
@@ -453,7 +504,7 @@ const EmptyState = styled.div`
   padding: 4rem 2rem;
   text-align: center;
   color: var(--nb-ink);
-  background-color: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   box-shadow: var(--nb-shadow-md);
 

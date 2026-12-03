@@ -73,7 +73,7 @@ export const Title = styled.div`
     gap: 1rem;
 
     h1 {
-      font-size: 1.8rem;
+      font-size: 1.5rem;
     }
   }
 `;
@@ -445,9 +445,7 @@ export const Table = styled.table`
     background-color: var(--nb-muted);
     color: var(--nb-text-secondary);
     font-weight: 500;
-    text-transform: uppercase;
     font-size: 0.75rem;
-    letter-spacing: 0.05em;
     text-align: left;
     padding: 1rem;
     border-bottom: 1px solid var(--nb-border);

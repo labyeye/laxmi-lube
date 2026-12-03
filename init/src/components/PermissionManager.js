@@ -526,7 +526,7 @@ export default PermissionManager;
 // Styled Components
 const Container = styled.div`
   padding: 1.5rem;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   box-shadow: var(--nb-shadow-md);
 `;
@@ -543,7 +543,7 @@ const Header = styled.div`
 const HeaderIcon = styled.div`
   width: 48px;
   height: 48px;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -568,7 +568,7 @@ const Subtitle = styled.p`
 
 const Message = styled.div`
   padding: 1rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-blue);
   border-radius: 0.5rem;
   margin-bottom: 1.5rem;
@@ -633,6 +633,13 @@ const TemplateCard = styled.div`
     transform: translateY(-2px);
     box-shadow: var(--nb-shadow-md);
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const TemplateName = styled.div`
@@ -663,10 +670,17 @@ const ModuleCard = styled.div`
     box-shadow: var(--nb-shadow-md);
     border-color: var(--nb-orange);
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const ModuleHeader = styled.div`
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   padding: 0.75rem 1rem;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -759,6 +773,28 @@ const SaveButton = styled.button`
     background: var(--nb-border);
     cursor: not-allowed;
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: var(--nb-blue);
+  color: #fff;
+  border: 1px solid var(--nb-blue);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: var(--nb-blue-medium);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 // Collection Taker tab styles
@@ -768,7 +804,7 @@ const CollectionTakerSection = styled.div`
 
 const CTTitle = styled.h3`
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--nb-ink);
   margin: 0 0 0.35rem 0;
 `;
@@ -807,7 +843,7 @@ const CTStaffRow = styled.div`
   transition: all 0.15s;
   &:hover {
     border-color: var(--nb-blue);
-    background: #eff6ff;
+    background: rgba(255, 255, 255, 0.14);
   }
 `;
 
@@ -838,7 +874,7 @@ const CTBadge = styled.span`
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--nb-blue);
-  background: #dbeafe;
+  background: rgba(255, 255, 255, 0.14);
   padding: 0.2rem 0.55rem;
   border-radius: 20px;
 `;

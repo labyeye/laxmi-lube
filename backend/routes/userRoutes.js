@@ -7,6 +7,58 @@ const {
   companyFilter,
 } = require("../middleware/authMiddleware");
 const bcrypt = require("bcryptjs");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const multer = require("multer");
+
+const PHOTO_DIR = "uploads/users";
+// The extension comes from this list, never from the uploaded filename.
+const PHOTO_TYPES = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
+const photoUpload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => {
+      fs.mkdirSync(PHOTO_DIR, { recursive: true });
+      cb(null, PHOTO_DIR);
+    },
+    filename: (req, file, cb) =>
+      cb(null, crypto.randomBytes(16).toString("hex") + PHOTO_TYPES[file.mimetype]),
+  }),
+  limits: { fileSize: 3 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, cb) =>
+    PHOTO_TYPES[file.mimetype]
+      ? cb(null, true)
+      : cb(new Error("Only JPG, PNG or WebP images are allowed")),
+}).single("photo");
+
+const removeFile = (p) => p && fs.unlink(path.normalize(p), () => {});
+
+const savePhoto = (getId) => (req, res) =>
+  photoUpload(req, res, async (err) => {
+    if (err) {
+      const message = err.code === "LIMIT_FILE_SIZE" ? "Photo must be under 3 MB" : err.message;
+      return res.status(400).json({ message });
+    }
+    if (!req.file) return res.status(400).json({ message: "Choose a photo" });
+    try {
+      const user = await User.findById(getId(req));
+      if (!user) {
+        removeFile(req.file.path);
+        return res.status(404).json({ message: "User not found" });
+      }
+      const old = user.photo;
+      const photo = `${PHOTO_DIR}/${req.file.filename}`;
+      await User.updateOne({ _id: user._id }, { $set: { photo } });
+      removeFile(old);
+      res.json({ photo });
+    } catch (e) {
+      removeFile(req.file.path);
+      res.status(400).json({ message: "Error saving photo", error: e.message });
+    }
+  });
+
+router.post("/me/photo", protect, savePhoto((req) => req.user._id));
+router.post("/:id/photo", protect, adminOnly, savePhoto((req) => req.params.id));
 
 router.get("/", protect, adminOnly, async (req, res) => {
   try {
@@ -57,6 +109,7 @@ router.delete("/:id", protect, adminOnly, async (req, res) => {
     }
 
     await User.findByIdAndDelete(req.params.id);
+    removeFile(user.photo);
     res.json({ message: "User deleted successfully" });
   } catch (err) {
     res

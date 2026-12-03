@@ -27,6 +27,8 @@ import {
   Filler,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
+import DsrTargetsChart from "../components/DsrTargetsChart";
+import CountUp from "../components/CountUp";
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -160,17 +162,17 @@ const AdminDashboard = () => {
               0,
               chartArea.bottom,
             );
-            gradient.addColorStop(0, "rgba(240, 138, 59, 0.4)");
-            gradient.addColorStop(1, "rgba(240, 138, 59, 0.05)");
+            gradient.addColorStop(0, "rgba(200, 150, 44, 0.4)");
+            gradient.addColorStop(1, "rgba(200, 150, 44, 0.05)");
             return gradient;
           },
-          borderColor: "#F08A3B",
+          borderColor: "#c8962c",
           borderWidth: 3,
           tension: 0.4,
           pointRadius: 0,
           pointHoverRadius: 6,
           pointBackgroundColor: "#fff",
-          pointBorderColor: "#F08A3B",
+          pointBorderColor: "#c8962c",
           pointBorderWidth: 2,
         },
       ],
@@ -260,9 +262,9 @@ const AdminDashboard = () => {
       <MainContent>
         <Header>
           <div className="title-wrapper">
-            <h1>Welcome</h1>
+            <h1>Dashboard</h1>
             <p className="subtitle">
-              Here's a quick overview of your business performance
+              Collections and targets across your business
             </p>
           </div>
         </Header>
@@ -286,12 +288,12 @@ const AdminDashboard = () => {
                 </div>
                 <div className="metric-content">
                   <h3>Total Bill Amount</h3>
-                  <p>
+                  <p><CountUp>
                     ₹
                     {formatIndianNumber(
                       dashboardData?.totalBillAmount?.toFixed(2),
                     )}
-                  </p>
+                  </CountUp></p>
                 </div>
               </MetricCard>
 
@@ -301,12 +303,12 @@ const AdminDashboard = () => {
                 </div>
                 <div className="metric-content">
                   <h3>Total Paid Today</h3>
-                  <p>
+                  <p><CountUp>
                     ₹
                     {formatIndianNumber(
                       dashboardData?.totalPaidAmount?.toFixed(2),
                     )}
-                  </p>
+                  </CountUp></p>
                 </div>
               </MetricCard>
 
@@ -316,12 +318,12 @@ const AdminDashboard = () => {
                 </div>
                 <div className="metric-content">
                   <h3>Remaining Today</h3>
-                  <p>
+                  <p><CountUp>
                     ₹
                     {formatIndianNumber(
                       dashboardData?.totalRemainingAmount?.toFixed(2),
                     )}
-                  </p>
+                  </CountUp></p>
                 </div>
               </MetricCard>
 
@@ -331,7 +333,7 @@ const AdminDashboard = () => {
                 </div>
                 <div className="metric-content">
                   <h3>Total Staff</h3>
-                  <p>{formatIndianNumber(dashboardData?.totalStaff)}</p>
+                  <p><CountUp>{formatIndianNumber(dashboardData?.totalStaff)}</CountUp></p>
                 </div>
               </MetricCard>
 
@@ -341,7 +343,7 @@ const AdminDashboard = () => {
                 </div>
                 <div className="metric-content">
                   <h3>Total Retailers</h3>
-                  <p>{formatIndianNumber(dashboardData?.totalRetailers)}</p>
+                  <p><CountUp>{formatIndianNumber(dashboardData?.totalRetailers)}</CountUp></p>
                 </div>
               </MetricCard>
 
@@ -351,11 +353,12 @@ const AdminDashboard = () => {
                 </div>
                 <div className="metric-content">
                   <h3>Total {getModuleName("product", "plural")}</h3>
-                  <p>{formatIndianNumber(dashboardData?.totalProducts)}</p>
+                  <p><CountUp>{formatIndianNumber(dashboardData?.totalProducts)}</CountUp></p>
                 </div>
               </MetricCard>
             </MetricsGrid>
 
+            <ChartsRow>
             <ContentSection style={{ marginBottom: 0 }}>
               <SectionHeader style={{ alignItems: "flex-start" }}>
                 <div
@@ -425,106 +428,13 @@ const AdminDashboard = () => {
                 )}
               </ChartContainer>
             </ContentSection>
-            <ContentSection style={{ marginBottom: 0 }}>
-              <SectionHeader>
-                <h2>Logistics Tracking</h2>
-                <ViewAllLink to="/admin/delivery-tracking">
-                  View All <FaChevronRight size={12} />
-                </ViewAllLink>
-              </SectionHeader>
-              <TableContainer>
-                <DataTable>
-                  <thead>
-                    <tr>
-                      <th>Vehicle No.</th>
-                      <th>Route</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {dashboardData?.recentDeliveries &&
-                    dashboardData.recentDeliveries.length > 0 ? (
-                      dashboardData.recentDeliveries
-                        .slice(0, 5)
-                        .map((delivery, index) => (
-                          <tr key={index}>
-                            <td data-label="Vehicle No.">
-                              {delivery.vehicleNumber || "N/A"}
-                            </td>
-                            <td data-label="Route">
-                              {delivery.route?.name || delivery.route || "N/A"}
-                            </td>
-                            <td data-label="Status">
-                              <PaymentBadge
-                                mode={
-                                  delivery.status === "Delivered" ||
-                                  delivery.status === "Completed"
-                                    ? "Cash"
-                                    : delivery.status === "In Transit"
-                                      ? "Card"
-                                      : "Pending"
-                                }
-                              >
-                                {delivery.status || "Pending"}
-                              </PaymentBadge>
-                            </td>
-                          </tr>
-                        ))
-                    ) : (
-                      <tr>
-                        <td
-                          colSpan="3"
-                          style={{
-                            textAlign: "center",
-                            padding: "2rem",
-                            color: "var(--nb-text-secondary)",
-                          }}
-                        >
-                          No active deliveries found
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </DataTable>
-              </TableContainer>
-            </ContentSection>
-
             <ContentSection>
               <SectionHeader>
-                <h2>DSR Performance</h2>
+                <h2>DSR targets</h2>
               </SectionHeader>
-              <DSRPerformanceGrid>
-                <DSRPerformanceCard>
-                  <h3>Top Collectors (This Month)</h3>
-                  <DSRList>
-                    {dashboardData?.dsrCollections?.map((dsr, index) => (
-                      <DSRItem key={dsr._id}>
-                        <span className="rank">{index + 1}</span>
-                        <span className="name">{dsr.dsrName}</span>
-                        <span className="amount">
-                          ₹{dsr.totalCollection?.toLocaleString()}
-                        </span>
-                      </DSRItem>
-                    ))}
-                  </DSRList>
-                </DSRPerformanceCard>
-
-                <DSRPerformanceCard>
-                  <h3>Outstanding DSRs (All Time)</h3>
-                  <DSRList>
-                    {dashboardData?.outstandingDSRs?.map((dsr, index) => (
-                      <DSRItem key={dsr._id}>
-                        <span className="rank">{index + 1}</span>
-                        <span className="name">{dsr.dsrName}</span>
-                        <span className="amount">
-                          ₹{dsr.totalCollection?.toLocaleString()}
-                        </span>
-                      </DSRItem>
-                    ))}
-                  </DSRList>
-                </DSRPerformanceCard>
-              </DSRPerformanceGrid>
+              <DsrTargetsChart />
             </ContentSection>
+            </ChartsRow>
 
             <ContentSection>
               <SectionHeader>
@@ -578,8 +488,8 @@ const AdminDashboard = () => {
                         <td data-label="WhatsApp">
                           <WaBadge status={collection.whatsappStatus}>
                             {{
-                              received: "✓ Received",
-                              not_received: "✗ Not Received",
+                              received: "Received",
+                              not_received: "Not received",
                               sent: "Sent",
                               no_phone: "No Phone",
                               pending: "Pending",
@@ -622,11 +532,29 @@ const MainContent = styled.div`
     padding: 2rem;
   }
 `;
+// Both graphs side by side; stacked when the screen is too narrow.
+const ChartsRow = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+
+  > * {
+    margin: 0;
+    min-width: 0;
+    height: 100%;
+  }
+
+  @media (max-width: 1200px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
 const ChartContainer = styled.div`
   width: 100%;
-  height: 400px;
+  height: 368px;
   margin-top: 1rem;
-  padding: 1.5rem;
+  padding: 0;
   background: transparent;
   border-radius: 1rem;
   border: none;
@@ -690,7 +618,7 @@ const Header = styled.header`
     color: var(--nb-ink);
     font-size: 1.5rem;
     margin: 0;
-    font-weight: 700;
+    font-weight: 600;
     text-shadow: none;
 
     @media (min-width: 768px) {
@@ -706,7 +634,7 @@ const Header = styled.header`
     .search-bar {
       display: flex;
       align-items: center;
-      background: var(--nb-cream);
+      background: rgba(255, 255, 255, 0.14);
       border: 1px solid var(--nb-border);
       border-radius: var(--nb-radius-lg);
       padding: 0.5rem 1rem;
@@ -753,87 +681,6 @@ const Header = styled.header`
     }
   }
 `;
-const DSRPerformanceGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-
-  @media (min-width: 768px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-`;
-
-const DSRPerformanceCard = styled.div`
-  background: var(--nb-white);
-  border-radius: var(--nb-radius-lg);
-  padding: 1.5rem;
-  box-shadow: none;
-  border: 1px solid var(--nb-border);
-  transition: all var(--nb-transition);
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--nb-shadow-sm);
-    border-color: var(--nb-border);
-  }
-
-  h3 {
-    color: var(--nb-ink);
-    font-size: 1.05rem;
-    margin: 0 0 1rem 0;
-    font-weight: 600;
-    border-bottom: 1px solid var(--nb-border);
-    padding-bottom: 0.75rem;
-  }
-`;
-
-const DSRList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-`;
-
-const DSRItem = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  transition: all 0.2s ease;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--nb-cream);
-    box-shadow: var(--nb-shadow-sm);
-    transform: translateY(-2px);
-  }
-
-  .rank {
-    background: var(--nb-white);
-    color: var(--nb-orange);
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-
-  .name {
-    flex: 1;
-    color: var(--nb-text-primary);
-    font-weight: 500;
-  }
-
-  .amount {
-    color: var(--nb-text-primary);
-    font-weight: 600;
-    font-size: 1rem;
-  }
-`;
-
 const MetricsGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr;
@@ -894,7 +741,7 @@ const MetricsGrid = styled.div`
 `;
 
 const MetricCard = styled.div`
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: var(--nb-radius-lg);
   padding: 1.25rem 1.5rem;
   box-shadow: var(--nb-shadow-sm);
@@ -931,7 +778,7 @@ const MetricCard = styled.div`
     }
   }
   .red {
-    background: #ed1c24;
+    background: var(--nb-blue);
   }
   &:hover .icon-container {
     transform: scale(1.05);
@@ -978,10 +825,17 @@ const MetricCard = styled.div`
       transform: translateY(0);
     }
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const ContentSection = styled.section`
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: var(--nb-radius-lg);
   padding: 1.5rem;
   box-shadow: var(--nb-shadow-sm);
@@ -1009,6 +863,12 @@ const ContentSection = styled.section`
   @media (min-width: 768px) {
     padding: 2rem;
   }
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const SectionHeader = styled.div`
@@ -1048,12 +908,12 @@ const ViewAllLink = styled(Link)`
   transition: all 0.3s ease;
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
 
   &:hover {
     color: var(--nb-ink);
     text-decoration: none;
-    background: var(--nb-cream);
+    background: rgba(255, 255, 255, 0.14);
     transform: translateX(2px);
     box-shadow: var(--nb-shadow-md);
   }
@@ -1075,6 +935,13 @@ const TableContainer = styled.div`
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   background: transparent;
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const DataTable = styled.table`
@@ -1098,11 +965,9 @@ const DataTable = styled.table`
   th {
     color: var(--nb-blue-medium);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     font-size: 0.75rem;
     white-space: nowrap;
-    background: var(--nb-cream);
+    background: rgba(255, 255, 255, 0.14);
 
     @media (min-width: 768px) {
       font-size: 0.8rem;
@@ -1125,7 +990,7 @@ const DataTable = styled.table`
     cursor: pointer;
 
     &:hover {
-      background: var(--nb-cream);
+      background: rgba(255, 255, 255, 0.14);
       transform: scale(1.01);
     }
   }
@@ -1144,7 +1009,7 @@ const DataTable = styled.table`
       border-radius: 0.5rem;
       padding: 0.5rem;
       position: relative;
-      background: var(--nb-cream);
+      background: rgba(255, 255, 255, 0.14);
     }
 
     td {
@@ -1197,7 +1062,7 @@ const PaymentBadge = styled.span`
 const WA_STATUS_STYLE = {
   received: { bg: "rgba(22,163,74,0.12)", color: "#15803d" },
   not_received: { bg: "rgba(220,38,38,0.12)", color: "#b91c1c" },
-  sent: { bg: "rgba(37,99,235,0.12)", color: "#1d4ed8" },
+  sent: { bg: "rgba(37,99,235,0.12)", color: "var(--nb-blue-medium)" },
   no_phone: { bg: "rgba(150,150,150,0.12)", color: "#6b7280" },
   pending: { bg: "rgba(234,179,8,0.12)", color: "#92400e" },
 };
@@ -1268,7 +1133,7 @@ const LoadingIndicator = styled.div`
 
 const StyledTimeToggle = styled.div`
   display: flex;
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid var(--nb-border);
   border-radius: 20px;
   padding: 0.25rem;
@@ -1285,7 +1150,7 @@ const StyledTimeToggle = styled.div`
     transition: all 0.2s ease;
 
     &.active {
-      background: var(--nb-cream);
+      background: rgba(255, 255, 255, 0.14);
       color: var(--nb-ink);
       box-shadow: var(--nb-shadow-sm);
       border: 1px solid var(--nb-border);
@@ -1299,7 +1164,7 @@ const StyledTimeToggle = styled.div`
 
 const ErrorMessage = styled.div`
   padding: 1.5rem;
-  background: var(--nb-cream);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--nb-blue-medium);
   border-radius: 0.75rem;
   margin: 1rem 0;

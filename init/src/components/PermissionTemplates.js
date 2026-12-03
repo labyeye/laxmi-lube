@@ -6,6 +6,7 @@ import {
   FaCopy,
   FaCheckCircle,
 } from "react-icons/fa";
+import { LuLockOpen, LuTruck, LuBriefcase, LuEye, LuCircleCheck, LuWallet, LuPackage } from "react-icons/lu";
 
 const PermissionTemplates = () => {
   const [copiedTemplate, setCopiedTemplate] = useState(null);
@@ -15,7 +16,7 @@ const PermissionTemplates = () => {
       name: "Full Access",
       description:
         "Complete access to all features. Best for managers and supervisors.",
-      icon: "🔓",
+      icon: <LuLockOpen />,
       color: "var(--nb-blue)",
       permissions: {
         dashboard: { view: true },
@@ -53,7 +54,7 @@ const PermissionTemplates = () => {
       name: "Field Staff (DSR)",
       description:
         "Collection and order management for distribution sales representatives in the field.",
-      icon: "🚚",
+      icon: <LuTruck />,
       color: "var(--nb-blue-medium)",
       permissions: {
         dashboard: { view: true },
@@ -91,7 +92,7 @@ const PermissionTemplates = () => {
       name: "Supervisor",
       description:
         "View and approve operations. Can manage most features except user administration.",
-      icon: "👨‍💼",
+      icon: <LuBriefcase />,
       color: "var(--nb-blue)",
       permissions: {
         dashboard: { view: true },
@@ -129,7 +130,7 @@ const PermissionTemplates = () => {
       name: "View Only",
       description:
         "Read-only access to all modules. Cannot create, edit, or delete anything.",
-      icon: "👁️",
+      icon: <LuEye />,
       color: "var(--nb-border)",
       permissions: {
         dashboard: { view: true },
@@ -167,7 +168,7 @@ const PermissionTemplates = () => {
       name: "Collection Verifier",
       description:
         "Single-purpose role: only verifies or rejects collections recorded by field staff.",
-      icon: "✅",
+      icon: <LuCircleCheck />,
       color: "var(--nb-blue)",
       permissions: {
         dashboard: { view: true },
@@ -205,7 +206,7 @@ const PermissionTemplates = () => {
       name: "Accountant",
       description:
         "Financial management access including bills, collections, salary, and advances.",
-      icon: "💰",
+      icon: <LuWallet />,
       color: "var(--nb-blue-medium)",
       permissions: {
         dashboard: { view: true },
@@ -243,7 +244,7 @@ const PermissionTemplates = () => {
       name: "Warehouse Manager",
       description:
         "Product and inventory management. Limited financial access.",
-      icon: "📦",
+      icon: <LuPackage />,
       color: "var(--nb-blue)",
       permissions: {
         dashboard: { view: true },
@@ -441,7 +442,7 @@ const HeaderContent = styled.div`
 const IconWrapper = styled.div`
   width: 64px;
   height: 64px;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -450,7 +451,7 @@ const IconWrapper = styled.div`
 `;
 
 const Title = styled.h1`
-  font-size: 2rem;
+  font-size: 1.5rem;
   color: var(--nb-ink);
   margin: 0 0 0.5rem 0;
   font-weight: 600;
@@ -467,7 +468,7 @@ const InfoBox = styled.div`
   display: flex;
   gap: 1rem;
   padding: 1.25rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-left: 4px solid var(--nb-blue);
   border-radius: 0.5rem;
   margin-bottom: 2rem;
@@ -488,7 +489,7 @@ const TemplatesGrid = styled.div`
 `;
 
 const TemplateCard = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   box-shadow: var(--nb-shadow-md);
   overflow: hidden;
@@ -499,6 +500,13 @@ const TemplateCard = styled.div`
     transform: translateY(-5px);
     box-shadow: var(--nb-shadow-lg);
   }
+
+  /* shared glass card */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(120, 82, 12, 0.14), 0 2px 6px rgba(120, 82, 12, 0.08);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 `;
 
 const CardHeader = styled.div`
@@ -530,6 +538,28 @@ const CopyButton = styled.button`
     background: rgba(255, 255, 255, 0.3);
     transform: scale(1.1);
   }
+
+  /* shared action button */
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nb-ink);
+  border: 1px solid var(--nb-border);
+  svg {
+    color: inherit;
+  }
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: var(--nb-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
 `;
 
 const CardBody = styled.div`
@@ -554,7 +584,7 @@ const TemplateDescription = styled.p`
 const PermissionStats = styled.div`
   margin-bottom: 1.5rem;
   padding: 1rem;
-  background: var(--nb-muted);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.5rem;
 `;
 
@@ -604,8 +634,6 @@ const BreakdownTitle = styled.div`
   font-weight: 600;
   color: var(--nb-ink);
   margin-bottom: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 `;
 
 const ModuleItem = styled.div`
@@ -635,7 +663,7 @@ const ModuleBadge = styled.span`
 `;
 
 const UsageGuide = styled.div`
-  background: var(--nb-white);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 0.75rem;
   padding: 2rem;
   box-shadow: var(--nb-shadow-md);
