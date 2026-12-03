@@ -30,6 +30,8 @@ const reconciliationRoutes = require("./routes/reconciliationRoutes");
 const cashAndSaleRoutes = require("./routes/cashAndSaleRoutes");
 const companyRoutes = require("./routes/companyRoutes");
 const gamificationRoutes = require("./routes/gamificationRoutes");
+const dailyReportRoutes = require("./routes/dailyReportRoutes");
+const { startDailyReportScheduler } = require("./services/dailyReportService");
 const { startScheduler: startGamificationScheduler } = require("./services/gamificationService");
 
 const app = express();
@@ -45,6 +47,7 @@ mongoose
   .then(() => {
     console.log("MongoDB connected");
     startGamificationScheduler();
+    startDailyReportScheduler();
   })
   .catch((err) => console.error(err));
 
@@ -69,6 +72,7 @@ app.use("/api/reconciliation", reconciliationRoutes);
 app.use("/api/cash-and-sale", cashAndSaleRoutes);
 app.use("/api/companies", companyRoutes);
 app.use("/api/gamification", gamificationRoutes);
+app.use("/api/daily-report", dailyReportRoutes);
 const PORT = 1200;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 // Set the timezone for the entire application

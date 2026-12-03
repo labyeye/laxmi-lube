@@ -160,4 +160,36 @@ async function sendAdminNotification(adminPhone, params) {
   return res.data;
 }
 
-module.exports = { sendRetailerReceipt, sendAdminNotification };
+/**
+ * Send the daily collection report template (daily_collection_report).
+ * Header: DOCUMENT. Body variables are passed in the order given.
+ */
+async function sendDailyReportTemplate(phone, pdfBuffer, filename, values) {
+  const mediaId = await uploadPDF(pdfBuffer, filename);
+  const res = await axios.post(
+    `${BASE_URL}/${PHONE_NUMBER_ID}/messages`,
+    {
+      messaging_product: "whatsapp",
+      to: `91${phone}`,
+      type: "template",
+      template: {
+        name: process.env.DAILY_REPORT_TEMPLATE || "daily_collection_report",
+        language: { code: "en" },
+        components: [
+          {
+            type: "header",
+            parameters: [{ type: "document", document: { id: mediaId, filename } }],
+          },
+          {
+            type: "body",
+            parameters: values.map((text) => ({ type: "text", text: String(text) })),
+          },
+        ],
+      },
+    },
+    { headers: headers() },
+  );
+  return res.data;
+}
+
+module.exports = { sendRetailerReceipt, sendAdminNotification, sendDailyReportTemplate };
