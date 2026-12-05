@@ -21,4 +21,9 @@ assert.strictEqual(matchRow(row, [c(1, "*A3898", 12000), c(2, "A4055", 8000)], u
 assert.strictEqual(matchRow(row, [c(1, "A3898", 12000)], used).matched.length, 0); // short amount
 assert.strictEqual(matchRow(row, [c(1, "A3898", 20000, "upi")], used).matched.length, 0); // bank != cash
 assert.strictEqual(matchRow(row, [c(1, "A3898", 20000)], new Set(["1"])).matched.length, 0); // already used
+// combined payment: no bill numbers in voucher, staff entered 2 bills (same group) = 5000
+const noBills = { ...row, billNumbers: [], amount: 5000, party: "Bandhu Enterprises" };
+const g = (id, bn, amt) => ({ ...c(id, bn, amt), paymentGroupId: "G1" });
+assert.strictEqual(matchRow(noBills, [g(1, "A1", 3000), g(2, "A2", 2000)], new Set()).matched.length, 2);
+assert.strictEqual(matchRow(noBills, [c(1, "A1", 3000), c(2, "A2", 2000), c(3, "A3", 900)], new Set()).matched.length, 2);
 console.log("ok");

@@ -62,6 +62,27 @@ function matchRow(row, candidates, used) {
     .sort((a, b) => Math.abs(new Date(a.collectedOn) - row.date) - Math.abs(new Date(b.collectedOn) - row.date))[0];
   if (single) return { matched: [single] };
 
+  // Staff combined several bills into one payment (one paymentGroupId) while the voucher
+  // is a single amount: take the whole group if its total equals the voucher.
+  const groups = {};
+  list.forEach((c) => c.paymentGroupId && (groups[c.paymentGroupId] ||= []).push(c));
+  const grp = Object.values(groups).find((g) => g.reduce((s, c) => s + paise(c.amountCollected), 0) === paise(row.amount));
+  if (grp) return { matched: grp };
+
+  // Otherwise: some of this party's entries (nearest date first) add up to the voucher amount
+  const pool = list
+    .slice()
+    .sort((a, b) => Math.abs(new Date(a.collectedOn) - row.date) - Math.abs(new Date(b.collectedOn) - row.date))
+    .slice(0, 12);
+  const target = paise(row.amount);
+  const pick = (i, left, chosen) => {
+    if (left === 0) return chosen;
+    if (left < 0 || i >= pool.length) return null;
+    return pick(i + 1, left - paise(pool[i].amountCollected), [...chosen, pool[i]]) || pick(i + 1, left, chosen);
+  };
+  const subset = pick(0, target, []);
+  if (subset && subset.length) return { matched: subset };
+
   return { matched: [], reason: `Amount mismatch: staff entries total ${total / 100}` };
 }
 
