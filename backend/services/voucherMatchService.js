@@ -106,4 +106,33 @@ function matchRow(row, candidates, used) {
   return { matched, reason: total ? `No entry found for this amount (staff entries total ${total})` : "No entry found" };
 }
 
-module.exports = { parseSheet, matchRow, norm };
+// Hash index (party -> entries, bill number -> entries), built once, so each Excel row
+// looks only at its own few entries instead of scanning all of them: O(N + rows*k).
+function buildIndex(candidates) {
+  const byParty = new Map();
+  const byBill = new Map();
+  const add = (map, key, c) => (map.has(key) ? map.get(key).push(c) : map.set(key, [c]));
+  candidates.forEach((c) => {
+    if (!c.bill) return;
+    add(byParty, norm(c.bill.retailer), c);
+    add(byBill, norm(c.bill.billNumber), c);
+  });
+  return (row) => [
+    ...new Set([
+      ...(byParty.get(norm(row.party)) || []),
+      ...row.billNumbers.flatMap((b) => byBill.get(b) || []),
+    ]),
+  ];
+}
+
+// Staff entries an unmatched voucher refers to (marked not_verified): the named bills,
+// or the party's entries when the voucher names no bill
+function referredEntries(row, related) {
+  const same = related.filter((c) => (c.paymentMode === "Cash") === row.isCash);
+  if (!row.billNumbers.length) return same;
+  const named = same.filter((c) => row.billNumbers.includes(norm(c.bill.billNumber)));
+  const ofParty = named.filter((c) => norm(c.bill.retailer) === norm(row.party));
+  return ofParty.length ? ofParty : named;
+}
+
+module.exports = { parseSheet, matchRow, buildIndex, referredEntries, norm };

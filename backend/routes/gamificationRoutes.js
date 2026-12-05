@@ -325,6 +325,37 @@ router.put("/targets/:id", protect, adminOnly, h(async (req, res) => {
   res.json(t);
 }));
 
+// Raise a completed target. Reached milestones keep their rupee amount (their
+// percent is rescaled), so no earned bonus is reversed.
+router.post("/targets/:id/increase", protect, adminOnly, h(async (req, res) => {
+  if (!isId(req.params.id)) throw new g.UserError("Invalid id");
+  const t = await Target.findById(req.params.id);
+  if (!t) return res.status(404).json({ message: "Target not found" });
+  if (t.status !== "active") throw new g.UserError("Reopen the target before increasing it");
+  const amount = Number(req.body.targetAmount);
+  if (!(amount > t.targetAmount)) throw new g.UserError("New amount must be more than the current target");
+  const bonusPoints = Math.floor(Number(req.body.bonusPoints || 0));
+  if (!(bonusPoints >= 0)) throw new g.UserError("Bonus points must be 0 or more");
+
+  await g.syncPoints(); // book what is earned against the old amount first
+  const progress = await g.targetProgress(await Settings.get(), t);
+  if (progress.achieved < t.targetAmount) throw new g.UserError("Only a completed target can be increased");
+
+  for (const p of progress.milestones) {
+    if (!p.reached) continue; // unreached milestones scale up with the new amount
+    const m = t.milestones.id(p._id);
+    const percent = (p.amount * 100) / amount;
+    if (percent < 1) throw new g.UserError("That increase is too large. Create a new target instead");
+    m.label = p.label;
+    m.percent = percent;
+  }
+  t.milestones.push({ label: "Increased target achieved", percent: 100, bonusPoints });
+  t.targetAmount = amount;
+  await t.save();
+  await g.syncPoints();
+  res.json(t);
+}));
+
 router.post("/targets/:id/close", protect, adminOnly, h(async (req, res) => {
   await g.syncPoints(); // book final milestone state before freezing
   const t = await Target.findByIdAndUpdate(req.params.id, { status: "closed" }, { new: true });

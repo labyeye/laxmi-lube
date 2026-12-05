@@ -27,7 +27,7 @@ const {
 } = require("../middleware/authMiddleware");
 const { format } = require("date-fns");
 const exceljs = require("exceljs");
-const { parseSheet, matchRow } = require("../services/voucherMatchService");
+const { parseSheet, matchRow, buildIndex, referredEntries } = require("../services/voucherMatchService");
 const {
   generateReceiptPDF,
   generateGroupReceiptPDF,
@@ -1095,8 +1095,12 @@ router.post(
         }),
       );
       const candidates = await Collection.find({ verificationStatus: { $ne: "verified" } })
+        .select("bill amountCollected paymentMode collectedOn paymentGroupId paymentDetails.chequeNumber")
         .populate("bill", "billNumber retailer")
         .lean();
+      const relatedTo = buildIndex(candidates);
+      const writes = []; // saved in one bulkWrite after the loop
+      const failed = new Map(); // entry id -> reason, for not_verified
 
       const used = new Set();
       const results = [];
@@ -1107,8 +1111,10 @@ router.post(
         "X-Accel-Buffering": "no",
       });
       for (const [i, row] of rows.entries()) {
-        res.write(JSON.stringify({ done: i, total: rows.length }) + "\n");
-        await new Promise(setImmediate); // let the progress line flush
+        if (i % 25 === 0) {
+          res.write(JSON.stringify({ done: i, total: rows.length }) + "\n");
+          await new Promise(setImmediate); // let the progress line flush
+        }
         const out = { voucherNo: row.voucherNo, party: row.party, amount: row.amount };
         const skip = (status, reason) => results.push({ ...out, status, reason });
 
@@ -1119,31 +1125,53 @@ router.post(
         } else if (imported.has(row.voucherNo)) {
           skip("skipped", "Voucher already imported");
         } else {
-          const { matched, reason } = matchRow(row, candidates, used);
+          const related = relatedTo(row);
+          const { matched, reason } = matchRow(row, related, used);
           if (!matched.length) {
+            referredEntries(row, related).forEach((c) =>
+              failed.set(String(c._id), `Excel voucher ${row.voucherNo}: ${reason}`),
+            );
             skip("unmatched", reason);
             continue;
           }
           matched.forEach((c) => used.add(String(c._id)));
           imported.add(row.voucherNo); // repeated voucher inside one file
-          if (commit) {
-            await Collection.updateMany(
-              { _id: { $in: matched.map((c) => c._id) }, verificationStatus: { $ne: "verified" } },
-              {
+          writes.push({
+            updateMany: {
+              filter: { _id: { $in: matched.map((c) => c._id) }, verificationStatus: { $ne: "verified" } },
+              update: {
                 voucherNo: row.voucherNo,
                 verificationStatus: "verified",
                 verifiedAt: new Date(),
                 verifiedBy: req.user._id,
                 verificationRemarks: `Excel voucher ${row.voucherNo}`,
               },
-            );
-          }
+            },
+          });
           results.push({
             ...out,
             status: "matched",
             reason: matched.map((c) => `#${c.bill.billNumber} (${c.amountCollected})`).join(", "),
           });
         }
+      }
+
+      if (commit) {
+        failed.forEach((remarks, id) => {
+          if (used.has(id)) return; // matched by another voucher in this file
+          writes.push({
+            updateOne: {
+              filter: { _id: id, verificationStatus: { $ne: "verified" } },
+              update: {
+                verificationStatus: "not_verified",
+                verifiedAt: new Date(),
+                verifiedBy: req.user._id,
+                verificationRemarks: remarks,
+              },
+            },
+          });
+        });
+        if (writes.length) await Collection.bulkWrite(writes);
       }
 
       res.end(JSON.stringify({ committed: commit, results }) + "\n");

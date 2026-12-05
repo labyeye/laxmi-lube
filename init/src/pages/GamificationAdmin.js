@@ -365,6 +365,19 @@ const Targets = ({ staff }) => {
     }
   };
 
+  const increase = async (t) => {
+    const targetAmount = window.prompt(`Target of ${inr(t.targetAmount)} is completed. Enter the new, higher target amount (₹)`);
+    if (!targetAmount) return;
+    const bonusPoints = window.prompt("Bonus points for reaching the new amount", "0");
+    if (bonusPoints === null) return;
+    try {
+      await axios.post(`${API}/targets/${t._id}/increase`, { targetAmount, bonusPoints }, auth());
+      load();
+    } catch (err) {
+      alert(errMsg(err));
+    }
+  };
+
   const amount = Number(form?.targetAmount) || 0;
 
   return (
@@ -523,6 +536,7 @@ const Targets = ({ staff }) => {
                     <Td $r $nowrap>
                       {t.status === "active" ? (
                         <>
+                          {t.achieved >= t.targetAmount && <TextBtn onClick={() => increase(t)}>Increase</TextBtn>}
                           <TextBtn onClick={() => edit(t)}>Edit</TextBtn>
                           <TextBtn onClick={() => act(t, "close")}>Close</TextBtn>
                           {!t.locked && <TextBtn $danger onClick={() => act(t, "delete")}>Delete</TextBtn>}

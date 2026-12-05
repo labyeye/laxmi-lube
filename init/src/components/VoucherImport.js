@@ -49,10 +49,10 @@ export default function VoucherImport({ onDone }) {
         buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = done ? "" : lines.pop();
-        lines.filter(Boolean).forEach((line) => {
+        for (const line of lines.filter(Boolean)) {
           last = JSON.parse(line);
           if (!last.results && !last.message) setProgress(last);
-        });
+        }
         if (done) break;
       }
       if (!last?.results) throw new Error(last?.message);
@@ -146,9 +146,9 @@ export default function VoucherImport({ onDone }) {
             </table>
             <div style={{ marginTop: 12, display: "flex", gap: 8, justifyContent: "flex-end" }}>
               <button style={pill} onClick={() => setData(null)} disabled={busy}>Close</button>
-              {!data.committed && count("matched") > 0 && (
+              {!data.committed && count("matched") + count("unmatched") > 0 && (
                 <button style={{ ...pill, background: "var(--nb-blue)", color: "var(--nb-white)" }} onClick={() => send(file, true)} disabled={busy}>
-                  Verify {count("matched")} vouchers
+                  Save: {count("matched")} verified, {count("unmatched")} not verified
                 </button>
               )}
             </div>
