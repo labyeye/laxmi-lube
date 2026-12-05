@@ -1100,7 +1100,15 @@ router.post(
 
       const used = new Set();
       const results = [];
-      for (const row of rows) {
+      // One JSON object per line: progress while checking, then the results
+      res.set({
+        "Content-Type": "application/x-ndjson",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+      });
+      for (const [i, row] of rows.entries()) {
+        res.write(JSON.stringify({ done: i, total: rows.length }) + "\n");
+        await new Promise(setImmediate); // let the progress line flush
         const out = { voucherNo: row.voucherNo, party: row.party, amount: row.amount };
         const skip = (status, reason) => results.push({ ...out, status, reason });
 
@@ -1138,9 +1146,11 @@ router.post(
         }
       }
 
-      res.json({ committed: commit, results });
+      res.end(JSON.stringify({ committed: commit, results }) + "\n");
     } catch (err) {
       console.error("Voucher import error:", err);
+      // headers already sent: report the failure as the last line
+      if (res.headersSent) return res.end(JSON.stringify({ message: "Failed to import vouchers" }) + "\n");
       res.status(500).json({ message: "Failed to import vouchers", error: err.message });
     }
   },

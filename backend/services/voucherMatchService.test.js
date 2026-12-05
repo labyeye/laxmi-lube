@@ -39,4 +39,8 @@ const one = { ...row, billNumbers: ["A1"], amount: 5000 };
 assert.strictEqual(matchRow(one, [g(1, "A1", 4370), g(2, "A2", 630)], new Set()).matched.length, 2);
 // cash: date is checked
 assert.strictEqual(matchRow(row, [{ ...c(1, "A3898", 20000), collectedOn: "2026-03-01" }], new Set()).matched.length, 0);
+const why = (r, list) => matchRow(r, list, new Set()).reason;
+assert.strictEqual(why(row, [{ ...c(1, "A3898", 20000), collectedOn: "2026-03-01" }]), "Date not matched");
+assert.strictEqual(why(row, [c(1, "Z9", 100)]), "Bill not matched");
+assert.strictEqual(why(row, []), "No entry found");
 console.log("ok");

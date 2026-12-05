@@ -41,7 +41,7 @@ function parseSheet(buffer) {
 // `used` holds ids already claimed by earlier rows.
 // Cash / UPI / bank: voucher date must be within DATE_WINDOW_DAYS of the staff entry.
 // Cheque: no date check (it clears days later); party + amount (+ cheque number if the Excel has one) must match.
-function matchRow(row, candidates, used) {
+function findMatch(row, candidates, used, ignoreDate) {
   const base = candidates.filter((c) => {
     if (!c.bill || used.has(String(c._id))) return false;
     if ((c.paymentMode === "Cash") !== row.isCash) return false;
@@ -49,7 +49,7 @@ function matchRow(row, candidates, used) {
       const no = norm(c.paymentDetails?.chequeNumber);
       return !row.chequeNo || (no && row.chequeNo.includes(no));
     }
-    return Math.abs(new Date(c.collectedOn).getTime() - row.date) <= DATE_WINDOW_DAYS * DAY;
+    return ignoreDate || Math.abs(new Date(c.collectedOn).getTime() - row.date) <= DATE_WINDOW_DAYS * DAY;
   });
   const dist = (c) => Math.abs(new Date(c.collectedOn) - row.date);
   const sum = (l) => l.reduce((s, c) => s + paise(c.amountCollected), 0);
@@ -89,8 +89,21 @@ function matchRow(row, candidates, used) {
   const subset = pick(0, target, []);
   if (subset && subset.length) return { matched: subset };
 
-  if (!pool0.length) return { matched: [], reason: "No unverified staff entry found" };
-  return { matched: [], reason: `Amount mismatch: staff entries total ${sum(pool0) / 100}` };
+  return { matched: [], total: sum(pool0) / 100 };
+}
+
+// Same as findMatch, plus the reason shown to the admin when nothing matches
+function matchRow(row, candidates, used) {
+  const { matched, total } = findMatch(row, candidates, used);
+  if (matched.length) return { matched };
+
+  if (findMatch(row, candidates, used, true).matched.length) return { matched, reason: "Date not matched" };
+
+  const open = candidates.filter((c) => c.bill && !used.has(String(c._id)) && (c.paymentMode === "Cash") === row.isCash);
+  const onBill = open.some((c) => row.billNumbers.includes(norm(c.bill.billNumber)));
+  const ofParty = open.some((c) => norm(c.bill.retailer) === norm(row.party));
+  if (row.billNumbers.length && !onBill && ofParty) return { matched, reason: "Bill not matched" };
+  return { matched, reason: total ? `No entry found for this amount (staff entries total ${total})` : "No entry found" };
 }
 
 module.exports = { parseSheet, matchRow, norm };
