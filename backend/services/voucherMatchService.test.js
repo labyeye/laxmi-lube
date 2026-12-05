@@ -26,4 +26,9 @@ const noBills = { ...row, billNumbers: [], amount: 5000, party: "Bandhu Enterpri
 const g = (id, bn, amt) => ({ ...c(id, bn, amt), paymentGroupId: "G1" });
 assert.strictEqual(matchRow(noBills, [g(1, "A1", 3000), g(2, "A2", 2000)], new Set()).matched.length, 2);
 assert.strictEqual(matchRow(noBills, [c(1, "A1", 3000), c(2, "A2", 2000), c(3, "A3", 900)], new Set()).matched.length, 2);
+// cheque: voucher date far from collection date still matches; UPI does not
+const far = (mode) => ({ ...c(1, "A3898", 20000, mode), collectedOn: "2026-03-20" });
+const bankRow = { ...row, isCash: false };
+assert.strictEqual(matchRow(bankRow, [far("cheque")], new Set()).matched.length, 1);
+assert.strictEqual(matchRow(bankRow, [far("upi")], new Set()).matched.length, 0);
 console.log("ok");

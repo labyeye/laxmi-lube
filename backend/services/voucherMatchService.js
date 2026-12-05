@@ -42,7 +42,8 @@ function matchRow(row, candidates, used) {
   let list = candidates.filter((c) => {
     if (!c.bill || used.has(String(c._id))) return false;
     if ((c.paymentMode === "Cash") !== row.isCash) return false;
-    if (Math.abs(new Date(c.collectedOn).getTime() - row.date) > DATE_WINDOW_DAYS * DAY) return false;
+    // Cheques clear days after collection, so the voucher date is not compared for them
+    if (c.paymentMode !== "cheque" && Math.abs(new Date(c.collectedOn).getTime() - row.date) > DATE_WINDOW_DAYS * DAY) return false;
     return row.billNumbers.length
       ? row.billNumbers.includes(norm(c.bill.billNumber))
       : norm(c.bill.retailer) === norm(row.party);
