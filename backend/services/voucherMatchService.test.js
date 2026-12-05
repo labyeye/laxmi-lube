@@ -31,4 +31,12 @@ const far = (mode) => ({ ...c(1, "A3898", 20000, mode), collectedOn: "2026-03-20
 const bankRow = { ...row, isCash: false };
 assert.strictEqual(matchRow(bankRow, [far("cheque")], new Set()).matched.length, 1);
 assert.strictEqual(matchRow(bankRow, [far("upi")], new Set()).matched.length, 0);
+const chq = { ...far("cheque"), paymentDetails: { chequeNumber: "123456" } };
+assert.strictEqual(matchRow({ ...bankRow, chequeNo: "123456" }, [chq], new Set()).matched.length, 1);
+assert.strictEqual(matchRow({ ...bankRow, chequeNo: "999999" }, [chq], new Set()).matched.length, 0);
+// voucher names only one bill, staff combined 2 bills (same group) = 5000
+const one = { ...row, billNumbers: ["A1"], amount: 5000 };
+assert.strictEqual(matchRow(one, [g(1, "A1", 4370), g(2, "A2", 630)], new Set()).matched.length, 2);
+// cash: date is checked
+assert.strictEqual(matchRow(row, [{ ...c(1, "A3898", 20000), collectedOn: "2026-03-01" }], new Set()).matched.length, 0);
 console.log("ok");

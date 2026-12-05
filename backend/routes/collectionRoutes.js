@@ -420,6 +420,119 @@ router.get("/export/today-collections/excel", protect, async (req, res) => {
   }
 });
 
+// ── Audit report: who entered / verified, when, how, with proof photo ─────────
+router.get("/export/audit/excel", protect, adminOnly, async (req, res) => {
+  try {
+    const { startDate, endDate } = req.query;
+    const filter = {};
+    if (startDate || endDate) {
+      filter.collectedOn = {};
+      if (startDate) filter.collectedOn.$gte = new Date(`${startDate}T00:00:00+05:30`);
+      if (endDate) filter.collectedOn.$lte = new Date(`${endDate}T23:59:59.999+05:30`);
+    }
+    const collections = await Collection.find(filter)
+      .populate("bill", "billNumber retailer")
+      .populate("collectedBy", "name")
+      .populate("verifiedBy", "name")
+      .sort({ collectedOn: -1 })
+      .lean();
+
+    const workbook = new exceljs.Workbook();
+    const sheet = workbook.addWorksheet("Audit Report", {
+      views: [{ state: "frozen", ySplit: 1 }],
+    });
+    sheet.columns = [
+      ["Voucher No", "voucherNo", 18],
+      ["Bill No", "billNumber", 14],
+      ["Retailer", "retailer", 28],
+      ["Amount", "amount", 12],
+      ["Payment Mode", "mode", 15],
+      ["Collection Date", "collectedOn", 15],
+      ["Entry By", "enteredBy", 18],
+      ["Entry On", "enteredOn", 22],
+      ["Entry Method", "entryMethod", 14],
+      ["Status", "status", 13],
+      ["Verified / Checked By", "verifiedBy", 22],
+      ["Verified / Checked On", "verifiedOn", 22],
+      ["Verification Method", "verifyMethod", 20],
+      ["Remarks", "remarks", 30],
+      ["Proof Photo", "proof", 22],
+    ].map(([header, key, width]) => ({ header, key, width }));
+    sheet.getRow(1).font = { bold: true };
+
+    const ist = (d, withTime = true) =>
+      d
+        ? new Date(d).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            dateStyle: "medium",
+            ...(withTime && { timeStyle: "short" }),
+          })
+        : "";
+
+    // ponytail: photos are embedded full size up to this total, the rest are links only.
+    // Add server-side thumbnails if reports get too heavy.
+    let photoBudget = 100 * 1024 * 1024;
+
+    for (const c of collections) {
+      const checked = c.verificationStatus !== "pending";
+      const byExcel = c.voucherNo && c.verificationRemarks === `Excel voucher ${c.voucherNo}`;
+      const row = sheet.addRow({
+        voucherNo: c.voucherNo || "",
+        billNumber: c.bill?.billNumber || "",
+        retailer: c.bill?.retailer || "",
+        amount: c.amountCollected,
+        mode: c.paymentMode,
+        collectedOn: ist(c.collectedOn, false),
+        enteredBy: c.collectedBy?.name || "",
+        enteredOn: ist(c.createdAt),
+        entryMethod: "Manual",
+        status: { verified: "Verified", not_verified: "Not Verified" }[c.verificationStatus] || "Pending",
+        verifiedBy: c.verifiedBy?.name || "",
+        verifiedOn: ist(c.verifiedAt),
+        verifyMethod: checked ? (byExcel ? "Excel Import" : "Manual") : "",
+        remarks: [c.remarks, c.verificationRemarks].filter(Boolean).join(" | "),
+        proof: "No photo",
+      });
+      row.alignment = { vertical: "middle", wrapText: true };
+
+      if (!c.screenshotPath) continue;
+      const file = c.screenshotPath.replace(/\\/g, "/");
+      const cell = row.getCell("proof");
+      cell.value = {
+        text: "Open photo",
+        hyperlink: `https://backend.laxmilube.in/${file}`,
+      };
+      cell.alignment = { vertical: "bottom" };
+
+      // Excel can only embed jpeg / png / gif; anything else stays a link
+      const ext = path.extname(file).slice(1).toLowerCase().replace("jpg", "jpeg");
+      if (!["jpeg", "png", "gif"].includes(ext) || !fs.existsSync(file)) continue;
+      const { size } = fs.statSync(file);
+      if (size > photoBudget) continue;
+      photoBudget -= size;
+
+      row.height = 110; // points
+      const col = sheet.getColumn("proof").number - 1; // image anchors are 0-based
+      sheet.addImage(workbook.addImage({ filename: file, extension: ext }), {
+        tl: { col: col + 0.05, row: row.number - 1 + 0.03 },
+        br: { col: col + 0.95, row: row.number - 1 + 0.83 },
+        editAs: "oneCell",
+      });
+    }
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Disposition", "attachment; filename=audit_report.xlsx");
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error("Audit export error:", err);
+    res.status(500).json({ message: "Failed to export audit report", error: err.message });
+  }
+});
+
 // Get next auto-generated receipt number (0001, 0002, ...)
 // Kalahanu bills get their own sequence, starting fresh at 0001; every other
 // company keeps the original combined sequence.

@@ -1,7 +1,25 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { FaFileUpload } from "react-icons/fa";
 
 const URL = "https://backend.laxmilube.in/api/collections/import-verify";
+
+// matches the page's "Apply" button
+export const pill = {
+  position: "relative",
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 8,
+  padding: "0.5rem 1.2rem",
+  borderRadius: 999,
+  border: "1px solid var(--nb-border)",
+  background: "rgba(255, 255, 255, 0.6)",
+  color: "var(--nb-ink)",
+  fontSize: "0.9rem",
+  fontWeight: 500,
+  whiteSpace: "nowrap",
+  margin: 0,
+};
 
 export default function VoucherImport({ onDone }) {
   const [file, setFile] = useState(null);
@@ -30,9 +48,11 @@ export default function VoucherImport({ onDone }) {
 
   return (
     <>
-      <label>
-        {busy ? "Checking..." : "Import Excel: "}
+      <label style={{ ...pill, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.6 : 1 }}>
+        <FaFileUpload />
+        {busy ? "Checking..." : "Import Excel"}
         <input
+          style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}
           type="file"
           accept=".xlsx,.xls"
           disabled={busy}
@@ -78,9 +98,9 @@ export default function VoucherImport({ onDone }) {
               </tbody>
             </table>
             <div style={{ marginTop: 12, display: "flex", gap: 8, justifyContent: "flex-end" }}>
-              <button onClick={() => setData(null)} disabled={busy}>Close</button>
+              <button style={pill} onClick={() => setData(null)} disabled={busy}>Close</button>
               {!data.committed && count("matched") > 0 && (
-                <button onClick={() => send(file, true)} disabled={busy}>
+                <button style={{ ...pill, background: "var(--nb-blue)", color: "var(--nb-white)" }} onClick={() => send(file, true)} disabled={busy}>
                   Verify {count("matched")} vouchers
                 </button>
               )}

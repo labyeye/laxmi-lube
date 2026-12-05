@@ -104,6 +104,31 @@ const AdminCollectionHistory = () => {
     }
   };
 
+  const [exporting, setExporting] = useState(false);
+  const exportReport = async () => {
+    try {
+      setExporting(true);
+      const res = await axios.get(
+        "https://backend.laxmilube.in/api/collections/export/audit/excel",
+        {
+          params: { startDate, endDate },
+          responseType: "blob",
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        },
+      );
+      const href = window.URL.createObjectURL(res.data);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = `audit_report_${startDate || "all"}_${endDate || "all"}.xlsx`;
+      a.click();
+      window.URL.revokeObjectURL(href);
+    } catch (err) {
+      alert("Failed to export report. Please try again.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   useEffect(() => {
     fetchCollections();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -548,6 +573,9 @@ const AdminCollectionHistory = () => {
             </DateBox>
             <RefreshBtn onClick={fetchCollections}>Apply</RefreshBtn>
             <VoucherImport onDone={fetchCollections} />
+            <RefreshBtn onClick={exportReport} disabled={exporting}>
+              <FaDownload /> {exporting ? "Exporting..." : "Export Report"}
+            </RefreshBtn>
           </HeaderActions>
         </Header>
 

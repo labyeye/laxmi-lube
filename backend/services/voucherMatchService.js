@@ -31,51 +31,56 @@ function parseSheet(buffer) {
       amount: Number(r.Amount),
       group: String(r.GLCodeGroup).trim(),
       // "*A3898,*A4055" -> ["A3898", "A4055"]
+      chequeNo: norm(r.ChequeNo ?? r.ChequeNumber ?? r.ChqNo),
       billNumbers: against ? against[1].split(",").map(norm).filter(Boolean) : [],
     };
   });
 }
 
-// candidates: unverified collections [{ _id, amountCollected, paymentMode, collectedOn, bill: { billNumber, retailer } }]
+// candidates: unverified collections [{ _id, amountCollected, paymentMode, collectedOn, paymentGroupId, paymentDetails, bill: { billNumber, retailer } }]
 // `used` holds ids already claimed by earlier rows.
+// Cash / UPI / bank: voucher date must be within DATE_WINDOW_DAYS of the staff entry.
+// Cheque: no date check (it clears days later); party + amount (+ cheque number if the Excel has one) must match.
 function matchRow(row, candidates, used) {
-  let list = candidates.filter((c) => {
+  const base = candidates.filter((c) => {
     if (!c.bill || used.has(String(c._id))) return false;
     if ((c.paymentMode === "Cash") !== row.isCash) return false;
-    // Cheques clear days after collection, so the voucher date is not compared for them
-    if (c.paymentMode !== "cheque" && Math.abs(new Date(c.collectedOn).getTime() - row.date) > DATE_WINDOW_DAYS * DAY) return false;
-    return row.billNumbers.length
-      ? row.billNumbers.includes(norm(c.bill.billNumber))
-      : norm(c.bill.retailer) === norm(row.party);
+    if (c.paymentMode === "cheque") {
+      const no = norm(c.paymentDetails?.chequeNumber);
+      return !row.chequeNo || (no && row.chequeNo.includes(no));
+    }
+    return Math.abs(new Date(c.collectedOn).getTime() - row.date) <= DATE_WINDOW_DAYS * DAY;
   });
-  // Same bill number can exist for different retailers: prefer the named party
-  const sameParty = list.filter((c) => norm(c.bill.retailer) === norm(row.party));
-  if (sameParty.length) list = sameParty;
+  const dist = (c) => Math.abs(new Date(c.collectedOn) - row.date);
+  const sum = (l) => l.reduce((s, c) => s + paise(c.amountCollected), 0);
+  const target = paise(row.amount);
 
-  if (!list.length) return { matched: [], reason: "No unverified staff entry found" };
+  // Entries of the named party (same bill number can exist for different retailers)
+  const party = base.filter((c) => norm(c.bill.retailer) === norm(row.party));
+  // Entries on the bills named in the voucher
+  let named = base.filter((c) => row.billNumbers.includes(norm(c.bill.billNumber)));
+  const namedParty = named.filter((c) => norm(c.bill.retailer) === norm(row.party));
+  if (namedParty.length) named = namedParty;
 
-  const total = list.reduce((s, c) => s + paise(c.amountCollected), 0);
-  // With bill numbers, all entries on those bills together may make up the voucher
-  if (row.billNumbers.length && total === paise(row.amount)) return { matched: list };
+  // 1. All entries on the named bills make up the voucher
+  if (named.length && sum(named) === target) return { matched: named };
 
-  const single = list
-    .filter((c) => paise(c.amountCollected) === paise(row.amount))
-    .sort((a, b) => Math.abs(new Date(a.collectedOn) - row.date) - Math.abs(new Date(b.collectedOn) - row.date))[0];
-  if (single) return { matched: [single] };
-
-  // Staff combined several bills into one payment (one paymentGroupId) while the voucher
-  // is a single amount: take the whole group if its total equals the voucher.
+  // 2. Staff combined several bills into one payment (same paymentGroupId): take the whole
+  //    group, even if the voucher names only one of them
   const groups = {};
-  list.forEach((c) => c.paymentGroupId && (groups[c.paymentGroupId] ||= []).push(c));
-  const grp = Object.values(groups).find((g) => g.reduce((s, c) => s + paise(c.amountCollected), 0) === paise(row.amount));
+  (row.billNumbers.length ? party : base.filter((c) => party.includes(c))).forEach(
+    (c) => c.paymentGroupId && (groups[c.paymentGroupId] ||= []).push(c),
+  );
+  const grp = Object.values(groups).find((g) => sum(g) === target);
   if (grp) return { matched: grp };
 
-  // Otherwise: some of this party's entries (nearest date first) add up to the voucher amount
-  const pool = list
-    .slice()
-    .sort((a, b) => Math.abs(new Date(a.collectedOn) - row.date) - Math.abs(new Date(b.collectedOn) - row.date))
-    .slice(0, 12);
-  const target = paise(row.amount);
+  // 3. A single entry with exactly the voucher amount
+  const pool0 = named.length ? named : party;
+  const single = pool0.filter((c) => paise(c.amountCollected) === target).sort((a, b) => dist(a) - dist(b))[0];
+  if (single) return { matched: [single] };
+
+  // 4. Some of the party's entries (nearest date first) add up to the voucher amount
+  const pool = party.slice().sort((a, b) => dist(a) - dist(b)).slice(0, 12);
   const pick = (i, left, chosen) => {
     if (left === 0) return chosen;
     if (left < 0 || i >= pool.length) return null;
@@ -84,7 +89,8 @@ function matchRow(row, candidates, used) {
   const subset = pick(0, target, []);
   if (subset && subset.length) return { matched: subset };
 
-  return { matched: [], reason: `Amount mismatch: staff entries total ${total / 100}` };
+  if (!pool0.length) return { matched: [], reason: "No unverified staff entry found" };
+  return { matched: [], reason: `Amount mismatch: staff entries total ${sum(pool0) / 100}` };
 }
 
 module.exports = { parseSheet, matchRow, norm };
