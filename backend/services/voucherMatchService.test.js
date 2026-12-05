@@ -1,0 +1,24 @@
+// Run: node services/voucherMatchService.test.js
+const assert = require("assert");
+const XLSX = require("xlsx");
+const { parseSheet, matchRow } = require("./voucherMatchService");
+
+const ws = XLSX.utils.json_to_sheet([
+  { VoucherNo: "605550", VoucherDate: "04-04-2026", PartyName: "BANDHU ENTERPRISES", PaymentMethod: "CASH-IN-HAND", Amount: 20000, GLCodeGroup: "SUNDRY DEBTORS (AMARON)", Remark1: "Against = *A3898,*A4055" },
+]);
+const wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, ws);
+const [row] = parseSheet(XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
+assert.deepStrictEqual(row.billNumbers, ["A3898", "A4055"]);
+assert.strictEqual(row.date, Date.UTC(2026, 3, 4));
+
+const c = (id, billNumber, amountCollected, paymentMode = "Cash") => ({
+  _id: id, amountCollected, paymentMode, collectedOn: "2026-04-03",
+  bill: { billNumber, retailer: "Bandhu Enterprises" },
+});
+const used = new Set();
+assert.strictEqual(matchRow(row, [c(1, "*A3898", 12000), c(2, "A4055", 8000)], used).matched.length, 2);
+assert.strictEqual(matchRow(row, [c(1, "A3898", 12000)], used).matched.length, 0); // short amount
+assert.strictEqual(matchRow(row, [c(1, "A3898", 20000, "upi")], used).matched.length, 0); // bank != cash
+assert.strictEqual(matchRow(row, [c(1, "A3898", 20000)], new Set(["1"])).matched.length, 0); // already used
+console.log("ok");

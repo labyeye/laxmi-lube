@@ -16,6 +16,7 @@ import {
 } from "react-icons/fa";
 import { jsPDF } from "jspdf";
 import Layout from "../components/Layout";
+import VoucherImport from "../components/VoucherImport";
 import amaronLogo from "../image/amaron-logo.jpg";
 import shellLogo from "../image/shell-logo.png";
 import gulfLogo from "../image/gulf-logo.png";
@@ -546,6 +547,7 @@ const AdminCollectionHistory = () => {
               />
             </DateBox>
             <RefreshBtn onClick={fetchCollections}>Apply</RefreshBtn>
+            <VoucherImport onDone={fetchCollections} />
           </HeaderActions>
         </Header>
 

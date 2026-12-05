@@ -49,6 +49,8 @@ const collectionSchema = new mongoose.Schema(
     whatsappConfirmedBy: { type: String },
     screenshotPath: { type: String, default: null },
     paymentGroupId: { type: String, default: null, index: true },
+    // Accounts voucher number from the imported Excel
+    voucherNo: { type: String, default: null, index: true },
     verificationStatus: {
       type: String,
       enum: ["pending", "verified", "not_verified"],

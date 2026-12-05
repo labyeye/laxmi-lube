@@ -27,6 +27,7 @@ const {
 } = require("../middleware/authMiddleware");
 const { format } = require("date-fns");
 const exceljs = require("exceljs");
+const { parseSheet, matchRow } = require("../services/voucherMatchService");
 const {
   generateReceiptPDF,
   generateGroupReceiptPDF,
@@ -947,6 +948,87 @@ router.post(
         success: false,
         message: err.message || "Failed to send WhatsApp message",
       });
+    }
+  },
+);
+
+// ── Verify staff entries against the accounts voucher Excel ──────────────────
+// Preview by default; ?commit=true saves. Never creates collections or changes dues.
+const uploadExcel = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
+router.post(
+  "/import-verify",
+  protect,
+  checkPermission("collections", "verify"),
+  uploadExcel.single("file"),
+  async (req, res) => {
+    try {
+      if (!req.file) return res.status(400).json({ message: "Excel file is required" });
+
+      let rows;
+      try {
+        rows = parseSheet(req.file.buffer);
+      } catch (err) {
+        return res.status(400).json({ message: err.message });
+      }
+
+      const commit = req.query.commit === "true";
+      const imported = new Set(
+        await Collection.distinct("voucherNo", {
+          voucherNo: { $in: rows.map((r) => r.voucherNo) },
+        }),
+      );
+      const candidates = await Collection.find({ verificationStatus: { $ne: "verified" } })
+        .populate("bill", "billNumber retailer")
+        .lean();
+
+      const used = new Set();
+      const results = [];
+      for (const row of rows) {
+        const out = { voucherNo: row.voucherNo, party: row.party, amount: row.amount };
+        const skip = (status, reason) => results.push({ ...out, status, reason });
+
+        if (!/SUNDRY DEBTORS/i.test(row.group)) {
+          skip("skipped", "Not a debtor receipt");
+        } else if (!row.voucherNo || !row.date || !(row.amount > 0)) {
+          skip("unmatched", "Missing voucher no, date or amount");
+        } else if (imported.has(row.voucherNo)) {
+          skip("skipped", "Voucher already imported");
+        } else {
+          const { matched, reason } = matchRow(row, candidates, used);
+          if (!matched.length) {
+            skip("unmatched", reason);
+            continue;
+          }
+          matched.forEach((c) => used.add(String(c._id)));
+          imported.add(row.voucherNo); // repeated voucher inside one file
+          if (commit) {
+            await Collection.updateMany(
+              { _id: { $in: matched.map((c) => c._id) }, verificationStatus: { $ne: "verified" } },
+              {
+                voucherNo: row.voucherNo,
+                verificationStatus: "verified",
+                verifiedAt: new Date(),
+                verifiedBy: req.user._id,
+                verificationRemarks: `Excel voucher ${row.voucherNo}`,
+              },
+            );
+          }
+          results.push({
+            ...out,
+            status: "matched",
+            reason: matched.map((c) => `#${c.bill.billNumber} (${c.amountCollected})`).join(", "),
+          });
+        }
+      }
+
+      res.json({ committed: commit, results });
+    } catch (err) {
+      console.error("Voucher import error:", err);
+      res.status(500).json({ message: "Failed to import vouchers", error: err.message });
     }
   },
 );
